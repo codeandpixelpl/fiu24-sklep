@@ -27,6 +27,7 @@ Potem w przeglądarce `http://localhost:8000/`.
 | `ulubione.html` | ulubione |
 | `konto.html` | atrapa konta |
 | `o-nas.html`, `kontakt.html` | strony informacyjne |
+| `program-lojalnosciowy.html` | program lojalnościowy (zasady przykładowe) |
 | `regulamin.html`, `polityka-prywatnosci.html`, `zwroty.html` | strony prawne |
 
 ## Struktura
@@ -44,7 +45,8 @@ Teksty oznaczone na stronie jako brak treści czekają na klienta. Przede wszyst
 - progi i wysokość rabatów ilościowych, próg darmowej dostawy, daty ważności w „Krótkich datach” (na stronie są przykłady),
 - hasła banerów i reklam marek (nasze propozycje do potwierdzenia),
 - asortyment i rodzaje produktów, w tym decyzja o lekach,
-- konto klienta w pierwszej wersji sklepu (na razie atrapa).
+- konto klienta w pierwszej wersji sklepu (na razie atrapa),
+- zasady programu lojalnościowego: punkty za złotówkę (na stronie 1 zł = 1 pkt), wartość punktów przy wymianie, ważność, regulamin programu.
 
 Ceny dostawy, sposoby płatności i zamówienie działają jako prototyp. Bramkę płatności i wysyłkę zamówień podłącza wdrożenie.
 

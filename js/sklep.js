@@ -10,15 +10,15 @@ var RABATY=[[2,5],[3,10]]; // [od ilu sztuk, rabat w %]; w prototypie obejmuje p
 var PROG=99; // próg darmowej dostawy w zł; w prototypie obejmuje obie metody dostawy
 var BRAK_RABAT='przykład do prototypu: progi (2 i 3 szt.), rabaty (5% i 10%) i produkty objęte akcją do ustalenia z klientem; rabaty ilościowe potwierdził Michał, osobnych cenników hurtowych nie';
 var BRAK_PROG='przykład do prototypu: próg darmowej dostawy (99 zł) i objęte nim metody dostawy do ustalenia z klientem';
+var PKT_ZL=1; // przykład do prototypu: punktów programu lojalnościowego za 1 zł wydany na produkty (bez dostawy)
 var BRAK_KROTKIE='przykład do prototypu: produkty i daty ważności dopisze klient; sposób przypisywania produktów i zasady ich przeceniania do ustalenia';
-var IKON_KROTKIE='img/ikony-menu/krotkie-daty.png';
 
 // nagłówek: warianty nawigacji do porównania (Grzegorz 7.12: ikony, odstępy, ulubione i konto); A = stan z 7.12
 var NI={konto:'<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',
   serce:'<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>',
   wozek:'<circle cx="8.5" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/><path d="M2.5 3h2.2l2.6 12.2a1.8 1.8 0 0 0 1.8 1.4h9.2a1.8 1.8 0 0 0 1.8-1.4L21.5 7.5H5.6"/>',
   siatka:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
-  dol:'<path d="m6 9 6 6 6-6"/>',metka:'<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',prawo:'<path d="m9 6 6 6-6 6"/>',zamknij:'<path d="M18 6 6 18M6 6l12 12"/>',menu:'<path d="M4 6.5h16M4 12h16M4 17.5h16"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/>',szukaj:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>'};
+  dol:'<path d="m6 9 6 6 6-6"/>',metka:'<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',kalendarz:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4M12 12.5v3l2 1.3"/>',prezent:'<rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8C10.5 4.5 6.5 4 6.5 6.5S10 8 12 8zM12 8c1.5-3.5 5.5-4 5.5-1.5S14 8 12 8z"/>',prawo:'<path d="m9 6 6 6-6 6"/>',zamknij:'<path d="M18 6 6 18M6 6l12 12"/>',menu:'<path d="M4 6.5h16M4 12h16M4 17.5h16"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/>',szukaj:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>'};
 function ni(n){return '<svg class="ikona" viewBox="0 0 24 24" aria-hidden="true">'+NI[n]+'</svg>'}
 // miniatura kategorii: zdjęcie produktu z tej kategorii (te same co w kaflach Kategorii na głównej)
 var KFOTO={'kosmetyki':'16604219609','zdrowie':'9990704761','dziecko':'18336293967','higiena':'12648300178','chemia-gospodarcza':'19057768762','dom-i-ogrod':'18081104275','dla-zwierzat':'18608155046'};
@@ -108,12 +108,12 @@ function rysujNaglowek(){
     if(w==='D'||w==='F')return '<li><a href="kategoria.html?k='+k[0]+'"'+cur+'><span class="nav-foto"><img src="img/produkty/'+KFOTO[k[0]]+'.jpg" alt="" width="40" height="40"></span><span class="t-klient">'+k[1]+'</span></a></li>';
     if(w==='I')return '<li><a href="kategoria.html?k='+k[0]+'"'+cur+'><span class="t-klient">'+k[1]+'</span><span class="kafel-foto"><img src="img/produkty/'+KFOTO[k[0]]+'.jpg" alt="" width="36" height="36"></span></a></li>';
     if(w==='K')return '<li data-k="'+k[0]+'"><a href="kategoria.html?k='+k[0]+'"'+cur+'><span class="t-klient">'+k[1]+'</span></a><button class="nav-rozwin" type="button" aria-expanded="false" aria-controls="lr-'+k[0]+'" aria-label="Produkty: '+k[1]+'">'+ni('dol')+'</button><div class="rozwijana" id="lr-'+k[0]+'" hidden>'+listaKat(k,6)+'</div></li>';
-    if(w==='H'||w==='M'||w==='N')return '<li data-k="'+k[0]+'"><a href="kategoria.html?k='+k[0]+'"'+cur+'>'+(w==='M'?'<img class="nav-ik" src="img/ikony-menu/'+k[0]+'.png" alt="" width="28" height="28">':'')+'<span class="t-klient">'+k[1]+'</span></a><button class="nav-rozwin" type="button" aria-expanded="false" aria-controls="mega" aria-label="Produkty: '+k[1]+'">'+ni('dol')+'</button></li>';
+    if(w==='H'||w==='M'||w==='N')return '<li data-k="'+k[0]+'"><a href="kategoria.html?k='+k[0]+'"'+cur+'>'+(w==='M'?'<span class="ik-kafel ik-kafel--jasny nav-ik">'+ik(KIK[k[0]])+'</span>':'')+'<span class="t-klient">'+k[1]+'</span></a><button class="nav-rozwin" type="button" aria-expanded="false" aria-controls="mega" aria-label="Produkty: '+k[1]+'">'+ni('dol')+'</button></li>';
     return '<li><a href="kategoria.html?k='+k[0]+'"'+cur+'><span class="t-klient">'+k[1]+'</span></a></li>'};
   var szuflada='<div class="szuflada" id="szuflada" hidden><div class="szuflada__glowa"><span class="t-nasz">Kategorie</span><button class="szuflada__zamknij" type="button" aria-label="Zamknij menu">'+ni('zamknij')+'</button></div><ul class="szuflada__lista">'+
-    KAT.map(function(k){return '<li><a href="kategoria.html?k='+k[0]+'"'+(biez===k[0]?' aria-current="page"':'')+'><img class="nav-ik" src="img/ikony-menu/'+k[0]+'.png" alt="" width="40" height="40"><span class="t-klient">'+k[1]+'</span>'+ni('prawo')+'</a></li>'}).join('')+
-    '<li class="szuflada__promo"><a href="kategoria.html?promo=1"'+(par.get('promo')?' aria-current="page"':'')+'><img class="nav-ik" src="img/ikony-menu/promocje.png" alt="" width="40" height="40"><span class="t-nasz">Promocje</span>'+ni('prawo')+'</a></li>'+
-    '<li class="szuflada__krotkie"><a href="kategoria.html?krotkie=1"'+(par.get('krotkie')?' aria-current="page"':'')+'><img class="nav-ik" src="'+IKON_KROTKIE+'" alt="" width="40" height="40"><span class="t-nasz">Krótkie daty</span>'+ni('prawo')+'</a></li>'+
+    KAT.map(function(k){return '<li><a href="kategoria.html?k='+k[0]+'"'+(biez===k[0]?' aria-current="page"':'')+'>'+'<span class="ik-kafel ik-kafel--jasny nav-ik">'+ik(KIK[k[0]])+'</span>'+'<span class="t-klient">'+k[1]+'</span>'+ni('prawo')+'</a></li>'}).join('')+
+    '<li class="szuflada__promo"><a href="kategoria.html?promo=1"'+(par.get('promo')?' aria-current="page"':'')+'><span class="ik-kafel ik-kafel--promo nav-ik">'+ni('metka')+'</span><span class="t-nasz">Promocje</span>'+ni('prawo')+'</a></li>'+
+    '<li class="szuflada__krotkie"><a href="kategoria.html?krotkie=1"'+(par.get('krotkie')?' aria-current="page"':'')+'><span class="ik-kafel ik-kafel--krotkie nav-ik">'+ni('kalendarz')+'</span><span class="t-nasz">Krótkie daty</span>'+ni('prawo')+'</a></li>'+
     '</ul><ul class="szuflada__lista szuflada__lista--konto"><li><a href="konto.html">'+ni('konto')+'<span class="t-nasz">Konto</span></a></li><li><a href="ulubione.html">'+ni('serce')+'<span class="t-nasz">Ulubione</span></a></li><li><a href="kontakt.html">'+ni('mail')+'<span class="t-nasz">Kontakt</span></a></li></ul></div>';
   nag.dataset.nav=NAW;
   var mega='<div class="mega" id="mega" hidden><div class="kontener mega__w">'+(NAW==='G'?'<ul class="mega__kat">'+KAT.map(function(k){return '<li><a href="kategoria.html?k='+k[0]+'" data-k="'+k[0]+'"'+(biez===k[0]?' aria-current="page"':'')+'><span class="nav-foto"><img src="img/produkty/'+KFOTO[k[0]]+'.jpg" alt="" width="40" height="40"></span><span class="t-klient">'+k[1]+'</span>'+ni('prawo')+'</a></li>'}).join('')+'</ul>':'')+'<div class="mega__tresc"></div></div></div>';
@@ -126,7 +126,7 @@ function rysujNaglowek(){
   nag.innerHTML=belka+'<div class="kontener naglowek__rzad">'+
     '<button class="menu-btn" type="button" aria-expanded="false" aria-controls="szuflada" aria-label="Menu kategorii">'+ni('menu')+'</button>'+logo+(NAW==='J'?'<button class="kat-przycisk kat-przycisk--j" type="button" aria-expanded="false" aria-controls="mega-j">'+ni('menu')+'<span class="t-nasz">Kategorie</span>'+ni('dol')+'</button>':'')+szukaj+akcje+'</div>'+
     '<nav class="nawigacja nawigacja--'+NAW+' nawigacja--desktop" aria-label="Kategorie">'+pasek+'</nav>'+
-    '<nav class="nawigacja nawigacja--D nawigacja--telefon" aria-label="Kategorie"><div class="kontener"><ul>'+'<li class="nav-krotkie-d"><a href="kategoria.html?krotkie=1"'+(par.get('krotkie')?' aria-current="page"':'')+'><span class="nav-foto"><img src="'+IKON_KROTKIE+'" alt="" width="40" height="40"></span><span class="t-nasz">Krótkie daty</span></a></li>'+KAT.map(function(k){return link(k,'D')}).join('')+'</ul></div></nav>'+szuflada+'<div class="szuflada-tlo" hidden></div>';
+    '<nav class="nawigacja nawigacja--D nawigacja--telefon" aria-label="Kategorie"><div class="kontener"><ul>'+'<li class="nav-krotkie-d"><a href="kategoria.html?krotkie=1"'+(par.get('krotkie')?' aria-current="page"':'')+'><span class="nav-foto">'+ni('kalendarz')+'</span><span class="t-nasz">Krótkie daty</span></a></li>'+KAT.map(function(k){return link(k,'D')}).join('')+'</ul></div></nav>'+szuflada+'<div class="szuflada-tlo" hidden></div>';
 }
 rysujNaglowek();
 document.body.insertBefore(nag,document.body.firstChild);
@@ -216,19 +216,19 @@ document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;
 var st=document.createElement('footer');st.className='stopka stopka--v2';
 var SI={dostawa:'<path d="M3 6.5h11v9H3zM14 9.5h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/>',karta:'<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/>',zwrot:'<path d="M4 10a8 8 0 1 1 2.3 5.7"/><path d="M4 4.5V10h5.5"/>',gora:'<path d="M12 19V5M6 11l6-6 6 6"/>',blik:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>',bank:'<path d="M3.5 9.5 12 4l8.5 5.5M5 9.5v8M9.5 9.5v8M14.5 9.5v8M19 9.5v8M3.5 20h17"/>',paczkomat:'<rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M12 3.5v17M3.5 9.5H12M3.5 15H12M12 12h8.5"/>',punkt:'<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',strzalka:'<path d="M5 12h14M13 6l6 6-6 6"/>',pdf:'<path d="M6.5 3h8l4 4v14h-12z"/><path d="M14.5 3v4h4M9.5 13h5M9.5 16.5h5"/>'};
 function si(n){return '<svg class="ikona" viewBox="0 0 24 24" aria-hidden="true">'+SI[n]+'</svg>'}
-function pasPoz(ik,tyt,pod){return '<div class="stopka__pas-poz"><span class="stopka__pas-ik"><img src="img/ikony-zakupy/'+ik+'.png" alt="" width="64" height="64" loading="lazy"></span><div class="stopka__pas-tresc"><h3 class="t-nasz">'+tyt+'</h3><p class="t-nasz">'+pod+'</p></div></div>'}
+function pasPoz(ik,tyt,pod){return '<div class="stopka__pas-poz"><span class="stopka__pas-ik ik-kafel">'+si(ik)+'</span><div class="stopka__pas-tresc"><h3 class="t-nasz">'+tyt+'</h3><p class="t-nasz">'+pod+'</p></div></div>'}
 st.innerHTML='<div class="kontener"><div class="stopka__kol">'+
 '<div class="stopka__firma"><img class="stopka__logo" src="img/fiu24-logo.svg" alt="FIU24 Farmacja i Uroda" width="124" height="48"><p class="t-klient">Farmacja Warszawska sp. z o.o.<br>Nip 5222683812<br>Adres Aleja Krakowska 110/114, 02-256 Warszawa</p>'+
 '<a class="stopka__mail" href="mailto:'+MAIL+'"><span class="stopka__mail-ik">'+ni('mail')+'</span><span><span class="stopka__mail-nad t-nasz">Napisz do nas</span><span class="t-klient">'+MAIL+'</span></span></a></div>'+
 '<div class="stopka__kategorie"><h3 class="t-nasz">Kategorie</h3><ul>'+KAT.map(function(k){return '<li><a class="t-klient" href="kategoria.html?k='+k[0]+'">'+k[1]+'</a></li>'}).join('')+
 '<li><a class="t-nasz stopka__promo" href="kategoria.html?promo=1">Promocje</a></li><li><a class="t-nasz stopka__krotkie" href="kategoria.html?krotkie=1">Krótkie daty</a></li></ul></div>'+
 '<div><h3 class="t-nasz">Informacje</h3><ul>'+
-'<li><a class="t-nasz" href="o-nas.html">O nas</a></li><li><a class="t-nasz" href="kontakt.html">Kontakt</a></li><li><a class="t-nasz" href="regulamin.html">Regulamin</a></li>'+
+'<li><a class="t-nasz" href="o-nas.html">O nas</a></li><li><a class="t-nasz" href="program-lojalnosciowy.html">Program lojalnościowy</a></li><li><a class="t-nasz" href="kontakt.html">Kontakt</a></li><li><a class="t-nasz" href="regulamin.html">Regulamin</a></li>'+
 '<li><a class="t-nasz" href="polityka-prywatnosci.html">Polityka prywatności</a></li><li><a class="t-nasz" href="zwroty.html">Zwroty i reklamacje</a></li><li><a class="t-nasz" href="assets/formularz-odstapienia.pdf" download>Formularz odstąpienia (PDF)</a></li></ul></div>'+
 '<div><h3 class="t-nasz">Twoje zakupy</h3><ul>'+
 '<li><a class="t-nasz" href="konto.html">Konto</a></li><li><a class="t-nasz" href="ulubione.html">Ulubione</a></li><li><a class="t-nasz" href="koszyk.html">Koszyk</a></li></ul></div></div>'+
 '<div class="stopka__pas brak-tresci" data-brak="przykład do prototypu: płatności i dostawa jak w zamówieniu; operator płatności i przewoźnicy do wyboru przez klienta">'+
-pasPoz('platnosc','Płatność online','Płacisz przy składaniu zamówienia.')+
+pasPoz('karta','Płatność online','Płacisz przy składaniu zamówienia.')+
 pasPoz('dostawa','Dostawa','Wysyłka już od&nbsp;10,49&nbsp;zł.')+
 pasPoz('zwrot','14 dni na zwrot','Bez podawania przyczyny.')+'</div>'+
 '<div class="stopka__dol"><span class="t-nasz">© 2026 FIU24 Farmacja i Uroda</span><a class="stopka__gora t-nasz" href="#">Do góry'+si('gora')+'</a></div></div>';
@@ -240,7 +240,7 @@ if(strona==='kategoria'){
   var q=par.get('q'),k=KAT.filter(function(x){return x[0]===biez})[0];
   var h=document.getElementById('kat-tytul'),o=document.getElementById('kat-okruszek'),kr=document.getElementById('kat-ikona');
   if(q!==null&&q.trim()){h.textContent='Wyniki: „'+q.trim()+'”';h.className='t-nasz';o.textContent='Wyniki wyszukiwania';o.className='t-nasz';kr.innerHTML=ik('szukaj');document.title='Wyniki wyszukiwania · FIU24';}
-  else if(par.get('krotkie')){h.textContent='Krótkie daty';h.className='t-nasz';o.textContent='Krótkie daty';o.className='t-nasz';kr.innerHTML='<img src="'+IKON_KROTKIE+'" alt="" width="48" height="48">';document.title='Krótkie daty · FIU24';
+  else if(par.get('krotkie')){h.textContent='Krótkie daty';h.className='t-nasz';o.textContent='Krótkie daty';o.className='t-nasz';kr.innerHTML=ni('kalendarz');document.title='Krótkie daty · FIU24';
     var gl=document.querySelector('.kategoria-glowa');if(gl)gl.insertAdjacentHTML('afterend','<p class="krotkie-info brak-tresci" data-brak="'+BRAK_KROTKIE+'"><svg class="ikona" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="t-nasz">Produkty z&nbsp;krótszym terminem ważności. Datę ważności podajemy na każdej karcie produktu.</span></p>')}
   else if(par.get('promo')){h.textContent='Promocje';h.className='t-nasz';o.textContent='Promocje';o.className='t-nasz';kr.innerHTML=ik('koszyk');document.title='Promocje · FIU24';}
   else if(!k){h.textContent='Wszystkie produkty';h.className='t-nasz';o.textContent='Wszystkie produkty';o.className='t-nasz';kr.innerHTML=ik('koszyk');document.title='Wszystkie produkty · FIU24';}
@@ -368,6 +368,7 @@ if(strona==='produkt'){
     var pa=Object.keys(p.parametry||{});
     document.getElementById('p-parametry').innerHTML=pa.length?pa.map(function(k){return '<dt class="t-klient">'+esc(k)+'</dt><dd class="t-klient">'+esc(p.parametry[k])+'</dd>'}).join(''):'<dt class="t-nasz">Parametry dojdą z eksportem ofert</dt>';
     document.querySelectorAll('.kup [data-do-koszyka], .przypiety [data-do-koszyka]').forEach(function(b){b.setAttribute('data-do-koszyka',p.id)});
+    var pd=document.getElementById('p-dostawa');if(pd)pd.dataset.id=p.id;
     if(KROTKIE[p.id]){var kd=document.getElementById('p-krotka');if(kd){kd.hidden=false;kd.innerHTML='<svg class="ikona" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="t-nasz">Krótka data: ważny do <b>'+KROTKIE[p.id]+'</b></span>'}}
     var rb=document.getElementById('p-rabaty'),pil=document.querySelector('.kup .ilosc input');
     if(rb&&!p.rabat){var c1=zl(p.cena);rb.hidden=false;
@@ -403,7 +404,8 @@ function sumuj(){var s=sumaProd(),r=sumaRabatu(),po=s-r,d=kosztDost();document.q
   document.querySelectorAll('.koszt-dostawy').forEach(function(x){x.textContent=po>=PROG?'Darmowa':fzl(d);x.classList.toggle('koszt-dostawy--darmowa',po>=PROG)});
   document.querySelectorAll('.wybor input[name=dostawa]').forEach(function(i){var c=i.closest('label').querySelector('.wybor__cena');if(c)c.textContent=po>=PROG?'Darmowa':fzl(DOST[i.value].c)});
   document.querySelectorAll('.suma-razem').forEach(function(x){x.textContent=fzl(po+d)});
-  document.querySelectorAll('.pasek-dostawy').forEach(function(el){var ok=po>=PROG,br=Math.max(0,PROG-po);el.classList.toggle('pasek-dostawy--ok',ok);el.hidden=!s;
+  document.querySelectorAll('.punkty-zamowienie').forEach(function(x){x.textContent=punkty(po)+' pkt'});
+  document.querySelectorAll('.pasek-dostawy:not(.pasek-dostawy--produkt)').forEach(function(el){var ok=po>=PROG,br=Math.max(0,PROG-po);el.classList.toggle('pasek-dostawy--ok',ok);el.hidden=!s;
     el.querySelector('.pasek-dostawy__tekst').innerHTML=ok?'<svg class="ikona" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.7L16 10"/></svg>Masz darmową dostawę':'Brakuje Ci <b>'+fzl(br)+'</b> do darmowej dostawy';
     var t=el.querySelector('.pasek-dostawy__tor');t.setAttribute('aria-valuenow',Math.min(PROG,Math.round(po)));t.firstChild.style.width=Math.min(100,po/PROG*100)+'%'});
   document.querySelectorAll('.pozycja[data-id]').forEach(function(el){var p=PRid[el.dataset.id],q=poz()[el.dataset.id]||1,r2=rabatIl(p,q),nx=nastepnyProg(p,q),info=el.querySelector('.pozycja__rabat');if(!info)return;
@@ -448,10 +450,31 @@ var toast=document.createElement('div');toast.className='toast';toast.setAttribu
 toast.innerHTML='<span class="t-nasz">Dodano do koszyka</span><a class="przycisk t-nasz" href="koszyk.html">Przejdź do koszyka</a>';
 document.body.appendChild(toast);
 document.addEventListener('click',function(e){var b=e.target.closest('[data-do-koszyka]');if(!b)return;e.preventDefault();
-  var il=b.parentNode.querySelector('.ilosc input')||document.querySelector('.kup .ilosc input'),q=il?Math.max(1,+il.value||1):1;n+=q;if(b.dataset.doKoszyka){var o=poz();o[b.dataset.doKoszyka]=(o[b.dataset.doKoszyka]||0)+q;zapiszPoz(o)}sessionStorage.setItem('fiu-koszyk',n);licz.textContent=n;toast.classList.add('widoczny');clearTimeout(window._t);window._t=setTimeout(function(){toast.classList.remove('widoczny')},3500)});
+  var il=b.parentNode.querySelector('.ilosc input')||document.querySelector('.kup .ilosc input'),q=il?Math.max(1,+il.value||1):1;n+=q;if(b.dataset.doKoszyka){var o=poz();o[b.dataset.doKoszyka]=(o[b.dataset.doKoszyka]||0)+q;zapiszPoz(o)}sessionStorage.setItem('fiu-koszyk',n);licz.textContent=n;toast.classList.add('widoczny');pasekProduktu();clearTimeout(window._t);window._t=setTimeout(function(){toast.classList.remove('widoczny')},3500)});
 
 // ilość
-document.addEventListener('click',function(e){var b=e.target.closest('[data-ilosc]');if(!b)return;var i=b.parentNode.querySelector('input');i.value=Math.max(1,(+i.value||1)+(+b.dataset.ilosc))});
+document.addEventListener('click',function(e){var b=e.target.closest('[data-ilosc]');if(!b)return;var i=b.parentNode.querySelector('input');i.value=Math.max(1,(+i.value||1)+(+b.dataset.ilosc));setTimeout(pasekProduktu,0)});
+
+// Runda 01 (8.12.2026, Grzegorz): na karcie produktu pasek darmowej dostawy jak w koszyku, podpowiedź liczby sztuk
+// z rabatem ilościowym, która domyka próg (upselling), i punkty programu lojalnościowego. Liczby to przykłady (brak-tresci).
+function punkty(kw){return Math.floor(kw*PKT_ZL+1e-9)}
+var OK_IK='<svg class="ikona" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.7L16 10"/></svg>';
+function pasekProduktu(){var el=document.getElementById('p-dostawa'),p=el&&PRid[el.dataset.id];if(!p)return;
+  var il=document.querySelector('.kup .ilosc input'),q=Math.max(1,+(il&&il.value)||1),ten=cenaPoRabacie(p,q)*q,po=sumaProd()-sumaRabatu(),ok=po>=PROG,zTym=!ok&&po+ten>=PROG;
+  el.classList.toggle('pasek-dostawy--ok',ok||zTym);
+  el.querySelector('.pasek-dostawy__tekst').innerHTML=ok?OK_IK+'Masz darmową dostawę':zTym?OK_IK+(q>1?'Z&nbsp;tymi '+q+' szt.':'Z&nbsp;tym produktem')+' masz darmową dostawę':'Do darmowej dostawy brakuje Ci <b>'+fzl(PROG-po-ten)+'</b>';
+  var t=el.querySelector('.pasek-dostawy__tor'),w=Math.min(PROG,po+(ok?0:ten));t.setAttribute('aria-valuenow',Math.round(w));t.firstChild.style.width=Math.min(100,w/PROG*100)+'%';
+  // upselling: najmniejsza liczba sztuk do 6, przy której koszyk z tym produktem przekracza próg
+  var pp=el.querySelector('.pasek-dostawy__podpowiedz'),n=0;if(!ok&&!zTym)for(var k=q+1;k<=6;k++){if(po+cenaPoRabacie(p,k)*k>=PROG){n=k;break}}
+  var nx=!ok&&!zTym&&!n?nastepnyProg(p,q):null;
+  if(n){var r=rabatIl(p,n);pp.dataset.ilosc=n;pp.innerHTML='Weź '+n+' szt.'+(r?': '+r+'%&nbsp;taniej za każdą i':', a&nbsp;masz')+' darmową dostawę';pp.hidden=false}
+  else if(nx){pp.dataset.ilosc=nx[0];pp.innerHTML='Weź '+nx[0]+' szt.: '+nx[1]+'%&nbsp;taniej za każdą, bliżej darmowej dostawy';pp.hidden=false}
+  else pp.hidden=true;
+  var pt=document.getElementById('p-punkty-tekst');if(pt)pt.innerHTML='Za '+(q>1?q+' szt.':'ten produkt')+' dostaniesz <b>'+punkty(ten)+'&nbsp;pkt</b> w&nbsp;programie lojalnościowym. <a href="program-lojalnosciowy.html">Jak to działa</a>'}
+document.addEventListener('click',function(e){var b=e.target.closest('.pasek-dostawy__podpowiedz');if(!b)return;var i=document.querySelector('.kup .ilosc input');if(!i)return;
+  i.value=b.dataset.ilosc;i.dispatchEvent(new Event('input',{bubbles:true}));pasekProduktu();i.focus()});
+(function(){var i=document.querySelector('.kup .ilosc input');if(i)i.addEventListener('input',pasekProduktu)})();
+pasekProduktu();
 
 // przypięty przycisk na karcie produktu
 var przyp=document.querySelector('.przypiety'),kup=document.getElementById('kup');
