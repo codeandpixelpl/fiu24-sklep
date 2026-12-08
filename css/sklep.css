@@ -1222,30 +1222,31 @@ main:has(>.newsletter-pas:last-child)~.stopka{margin-top:0}
 .kat-uklad{display:grid;grid-template-columns:248px minmax(0,1fr);gap:var(--o-6);align-items:start}
 .kat-uklad--bez-filtrow{grid-template-columns:minmax(0,1fr)}.kat-uklad--bez-filtrow .filtry,.kat-uklad--bez-filtrow .filtry-przycisk{display:none}
 .kat-lista .produkty{grid-template-columns:repeat(3,1fr);gap:var(--o-4)}
-.filtry{position:sticky;top:calc(var(--naglowek-h,180px) + 12px);max-height:calc(100vh - var(--naglowek-h,180px) - 24px);overflow:auto;scrollbar-width:thin;outline:none}
+/* Pełna lista przewija się ze stroną; bez wewnętrznego przycinania na desktopie. */
+.filtry{min-width:0;outline:none}
 .filtry__glowa{display:none}
 .filtry__stopka{display:none}
 .filtr{border-bottom:1px solid var(--kolor-linia);padding:var(--o-3) 0}
 .filtr:first-child{padding-top:0}
-.filtr summary{list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:36px;font-weight:var(--w-najmocniejszy);font-size:var(--fs-m);color:var(--kolor-granat);cursor:pointer}
+.filtr summary{list-style:none;padding-inline:var(--o-1);display:flex;justify-content:space-between;align-items:center;min-height:36px;font-weight:var(--w-najmocniejszy);font-size:var(--fs-m);color:var(--kolor-granat);cursor:pointer}
 .filtr summary::-webkit-details-marker{display:none}
 .filtr summary::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}
 .filtr[open] summary::after{transform:rotate(-135deg) translate(-2px,-2px)}
 .filtr__opcje{display:grid;gap:2px;padding-top:var(--o-1)}
-.filtr__opcja{display:flex;align-items:center;gap:var(--o-2);min-height:36px;font-size:var(--fs-s);cursor:pointer;border-radius:var(--r-s);padding:0 var(--o-1);margin:0 calc(-1*var(--o-1))}
+.filtr__opcja{position:relative;display:flex;align-items:center;gap:var(--o-2);min-height:36px;font-size:var(--fs-s);cursor:pointer;border-radius:var(--r-s);padding:4px var(--o-1);margin:0}
 @media (hover:hover){.filtr__opcja:hover{background:var(--kolor-blekit-jasny)}}
 .filtr__opcja input{position:absolute;opacity:0;width:1px;height:1px}
 .filtr__znak{width:20px;height:20px;border:1.5px solid #B7C3DA;border-radius:6px;flex:none;display:grid;place-items:center;background:#fff;transition:background .15s,border-color .15s}
 .filtr__opcja input:checked+.filtr__znak{background:var(--kolor-niebieski);border-color:var(--kolor-niebieski)}
 .filtr__opcja input:checked+.filtr__znak::after{content:"";width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
 .filtr__opcja input:focus-visible+.filtr__znak{outline:2px solid var(--kolor-niebieski);outline-offset:2px}
-.filtr__nazwa{flex:1;color:var(--kolor-granat)}
-.filtr__ile{font-size:12px;color:var(--kolor-tekst-2);min-width:22px;text-align:right}
+.filtr__nazwa{flex:1;min-width:0;overflow-wrap:anywhere;color:var(--kolor-granat)}
+.filtr__ile{flex-shrink:0;font-size:12px;color:var(--kolor-tekst-2);min-width:22px;text-align:right}
 .filtr__opcja--pusta{opacity:.45;cursor:default}
 .filtr__opcja--ukryta{display:none}
 .filtr__wiecej{justify-self:start;border:0;background:none;padding:0;min-height:36px;font:inherit;font-size:var(--fs-s);font-weight:var(--w-mocny);color:var(--kolor-niebieski);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .filtr__cena{display:flex;align-items:center;gap:var(--o-2);padding-top:var(--o-2)}
-.filtr__cena label{position:relative;flex:1;display:flex;align-items:center;height:40px;border:1px solid var(--kolor-linia);border-radius:var(--r-s);padding:0 var(--o-2);gap:4px;font-size:var(--fs-s);color:var(--kolor-tekst-2);background:#fff}
+.filtr__cena label{position:relative;flex:1;min-width:0;display:flex;align-items:center;height:40px;border:1px solid var(--kolor-linia);border-radius:var(--r-s);padding:0 var(--o-2);gap:4px;font-size:var(--fs-s);color:var(--kolor-tekst-2);background:#fff}
 .filtr__cena label:focus-within{border-color:var(--kolor-niebieski)}
 .filtr__cena input{width:100%;min-width:0;border:0;outline:0;font:inherit;color:var(--kolor-granat);-moz-appearance:textfield;background:none}
 .filtr__cena input::-webkit-outer-spin-button,.filtr__cena input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
@@ -1270,13 +1271,13 @@ main:has(>.newsletter-pas:last-child)~.stopka{margin-top:0}
   .kat-uklad{grid-template-columns:minmax(0,1fr)}
   .kat-lista .produkty{grid-template-columns:repeat(3,1fr)}
   .filtry-przycisk{display:inline-flex;flex:none}
-  .filtry{position:fixed;top:0;bottom:0;left:0;z-index:91;width:min(360px,88vw);max-height:none;background:#fff;display:flex;flex-direction:column;transform:translateX(-104%);transition:transform .25s ease;box-shadow:var(--cien-2);visibility:hidden}
+  .filtry{position:fixed;top:0;bottom:0;left:0;z-index:91;width:min(360px,88vw);max-height:none;overflow:hidden;background:#fff;display:flex;flex-direction:column;transform:translateX(-104%);transition:transform .25s ease;box-shadow:var(--cien-2);visibility:hidden}
   .filtry--otwarte{transform:none;visibility:visible}
-  .filtry__glowa{display:flex;justify-content:space-between;align-items:center;padding:var(--o-3) var(--o-3) var(--o-3) var(--o-5);border-bottom:1px solid var(--kolor-linia)}
+  .filtry__glowa{display:flex;flex-shrink:0;justify-content:space-between;align-items:center;padding:var(--o-3) var(--o-3) var(--o-3) var(--o-5);border-bottom:1px solid var(--kolor-linia)}
   .filtry__glowa h2{margin:0;font-size:var(--fs-l)}
   .filtry__zamknij{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;color:var(--kolor-granat);cursor:pointer}
-  .filtry__tresc{flex:1;overflow:auto;padding:var(--o-4) var(--o-5)}
-  .filtry__stopka{display:grid;grid-template-columns:auto 1fr;gap:var(--o-2);padding:var(--o-3) var(--o-4) calc(var(--o-3) + env(safe-area-inset-bottom));border-top:1px solid var(--kolor-linia)}
+  .filtry__tresc{flex:1;min-height:0;overflow:auto;padding:var(--o-4) var(--o-5)}
+  .filtry__stopka{display:grid;flex-shrink:0;grid-template-columns:auto 1fr;gap:var(--o-2);padding:var(--o-3) var(--o-4) calc(var(--o-3) + env(safe-area-inset-bottom));border-top:1px solid var(--kolor-linia)}
   .filtry__stopka .przycisk{min-height:44px}
   .filtr__opcja{min-height:44px}
   .kat-lista .narzedzia{flex-wrap:wrap}
