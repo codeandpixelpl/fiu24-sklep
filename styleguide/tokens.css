@@ -1,0 +1,35 @@
+/* FIU24 · tokeny projektu. Źródło prawdy dla strony (03 - Design ładuje ten plik). */
+:root{
+  /* kolory marki, z logo */
+  --kolor-granat:#00184C;
+  --kolor-niebieski:#0057FE;
+  --kolor-niebieski-ciemny:#0046CC;
+  --gradient-marki:linear-gradient(90deg,#00184C 0%,#0057FE 100%);
+  /* tła i linie */
+  --kolor-tlo:#FFFFFF;
+  --kolor-blekit:#EAF1FF;
+  --kolor-blekit-jasny:#F4F7FD;
+  --kolor-linia:#DDE3EE;
+  /* tekst */
+  --kolor-tekst:#0B1A3A;
+  --kolor-tekst-2:#56627C;
+  --kolor-na-ciemnym:#FFFFFF;
+  /* stany */
+  --kolor-promocja:#C8102E;
+  --kolor-sukces:#1A7F4E;
+  --kolor-blad:#C8102E;
+  /* typografia */
+  --font:"Manrope",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  --fs-xs:13px;--fs-s:14px;--fs-m:16px;--fs-l:18px;--fs-xl:22px;--fs-2xl:28px;--fs-3xl:clamp(30px,3.6vw,48px);
+  --lh-tekst:1.55;--lh-naglowek:1.15;
+  --w-normal:500;--w-mocny:700;--w-najmocniejszy:800;
+  /* odstępy */
+  --o-1:4px;--o-2:8px;--o-3:12px;--o-4:16px;--o-5:24px;--o-6:32px;--o-7:48px;--o-8:64px;--o-9:96px;
+  /* kształt */
+  --r-s:8px;--r-m:14px;--r-l:22px;--r-pelny:999px;
+  --cien-1:0 1px 2px rgba(0,24,76,.06),0 2px 8px rgba(0,24,76,.06);
+  --cien-2:0 8px 28px rgba(0,24,76,.12);
+  /* układ */
+  --kontener:1280px;--margines:clamp(16px,3vw,32px);
+  --cel-dotyku:44px;
+}

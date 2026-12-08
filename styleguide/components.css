@@ -1,0 +1,258 @@
+/* FIU24 · komponenty sklepu (etap 5, 2026-12-07).
+   Źródło prawdy dla elementów wspólnych wszystkich podstron. Wartości wyłącznie z tokens.css.
+   Kolejność ładowania: fonts.css → tokens.css → components.css → 03 - Design/css/sklep.css.
+   sklep.css trzyma sekcje pojedynczych stron (baner, kategorie, koszyk, zamówienie) i późniejsze
+   rozszerzenia komponentów; poprawka elementu wspólnego wchodzi tutaj, nie do sekcji. */
+
+/* === Podstawa, przyciski, pasek nad nagłówkiem, nagłówek z wyszukiwarką i koszykiem, pasek kategorii === */
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important} /* atrybut hidden wygrywa z display komponentów (.pole, siatki) */
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--kolor-tlo);color:var(--kolor-tekst);font:var(--w-normal) var(--fs-m)/var(--lh-tekst) var(--font);-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--kolor-niebieski);outline-offset:2px}
+.kontener{max-width:calc(var(--kontener) + 2*var(--margines));margin:0 auto;padding:0 var(--margines)}
+.sekcja{padding:var(--o-8) 0}
+h1,h2,h3{font-weight:var(--w-najmocniejszy);line-height:var(--lh-naglowek);letter-spacing:-.015em;margin:0 0 var(--o-4)}
+h1{font-size:var(--fs-3xl)}
+h2{font-size:var(--fs-2xl)}
+h3{font-size:var(--fs-l);letter-spacing:0}
+.drugi{color:var(--kolor-tekst-2)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ikona{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* przyciski */
+.przycisk{display:inline-flex;align-items:center;justify-content:center;gap:var(--o-2);min-height:var(--cel-dotyku);padding:0 var(--o-5);border:2px solid var(--kolor-niebieski);border-radius:var(--r-pelny);background:var(--kolor-niebieski);color:var(--kolor-na-ciemnym);font-weight:var(--w-mocny);font-size:var(--fs-m);text-decoration:none;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+.przycisk:active{transform:translateY(1px)}
+.przycisk--jasny{background:var(--kolor-tlo);color:var(--kolor-niebieski)}
+.przycisk--granat{background:var(--kolor-granat);border-color:var(--kolor-granat)}
+.przycisk--pelny{width:100%}
+.przycisk--duzy{min-height:52px;font-size:var(--fs-l)}
+@media (hover:hover){
+  .przycisk:hover{background:var(--kolor-niebieski-ciemny);border-color:var(--kolor-niebieski-ciemny)}
+  .przycisk--jasny:hover{background:var(--kolor-blekit);color:var(--kolor-niebieski-ciemny)}
+}
+
+/* pasek nad nagłówkiem */
+.belka{background:var(--kolor-granat);color:var(--kolor-na-ciemnym);font-size:var(--fs-xs)}
+.belka .kontener{display:flex;justify-content:space-between;gap:var(--o-4);min-height:36px;align-items:center}
+.belka a{text-decoration:none;opacity:.9}
+.belka__haslo{font-weight:var(--w-mocny);letter-spacing:.06em;text-transform:uppercase;opacity:.75}
+
+/* nagłówek */
+.naglowek{position:sticky;top:0;z-index:50;background:var(--kolor-tlo);box-shadow:0 1px 0 var(--kolor-linia)}
+.naglowek__rzad{display:flex;align-items:center;gap:var(--o-6);min-height:84px}
+.logo img{height:52px;width:auto}
+.szukaj{flex:1;display:flex;max-width:640px;position:relative}
+.szukaj input{flex:1;min-width:0;height:50px;border:2px solid var(--kolor-linia);border-radius:var(--r-pelny);padding:0 60px 0 var(--o-5);background:var(--kolor-blekit-jasny);font-size:var(--fs-m);transition:border-color .15s,background .15s}
+.szukaj input::placeholder{color:var(--kolor-tekst-2)}
+.szukaj input:focus{outline:none;border-color:var(--kolor-niebieski);background:var(--kolor-tlo)}
+.szukaj button{position:absolute;right:4px;top:4px;width:42px;height:42px;border:0;border-radius:50%;background:var(--kolor-niebieski);color:#fff;display:grid;place-items:center;cursor:pointer}
+.szukaj button .ikona{width:20px;height:20px}
+.koszyk-link{margin-left:auto;display:flex;align-items:center;gap:var(--o-3);text-decoration:none;min-height:var(--cel-dotyku);font-weight:var(--w-mocny)}
+.koszyk-link__ikona{position:relative;width:48px;height:48px;border-radius:50%;background:var(--kolor-blekit);color:var(--kolor-granat);display:grid;place-items:center}
+.licznik{position:absolute;top:-4px;right:-2px;min-width:22px;height:22px;border-radius:11px;background:var(--kolor-niebieski);color:#fff;font-size:12px;font-weight:var(--w-najmocniejszy);display:grid;place-items:center;padding:0 6px;border:2px solid var(--kolor-tlo)}
+.menu-btn{display:none;width:var(--cel-dotyku);height:var(--cel-dotyku);border:0;border-radius:var(--r-s);background:transparent;cursor:pointer;place-items:center;color:var(--kolor-granat)}
+.kategorie-pasek{border-top:1px solid var(--kolor-linia)}
+.kategorie-pasek ul{list-style:none;margin:0;padding:0;display:flex;justify-content:space-between;gap:var(--o-2)}
+.kategorie-pasek a{display:flex;align-items:center;gap:var(--o-2);padding:var(--o-3) var(--o-2);min-height:52px;text-decoration:none;font-weight:600;font-size:15px;color:var(--kolor-tekst);border-bottom:3px solid transparent}
+.kategorie-pasek a .ikona{width:20px;height:20px;color:var(--kolor-niebieski)}
+.kategorie-pasek a[aria-current]{border-bottom-color:var(--kolor-niebieski);color:var(--kolor-niebieski)}
+@media (hover:hover){.kategorie-pasek a:hover{color:var(--kolor-niebieski)}}
+@media (max-width:960px){
+  .belka__haslo{display:none}
+  .naglowek__rzad{flex-wrap:wrap;gap:var(--o-2) var(--o-3);padding-top:var(--o-2);padding-bottom:var(--o-3);min-height:0}
+  .logo img{height:40px}
+  .szukaj{order:3;flex-basis:100%;max-width:none}
+  .szukaj input{height:46px}
+  .szukaj button{width:38px;height:38px}
+  .menu-btn{display:grid}
+  .koszyk-link__tekst{display:none}
+  .koszyk-link__ikona{width:44px;height:44px}
+  .kategorie-pasek{display:none;max-height:calc(100vh - 140px);overflow:auto}
+  .kategorie-pasek.otwarte{display:block}
+  .kategorie-pasek ul{flex-direction:column;gap:0}
+  .kategorie-pasek a{padding:var(--o-3) 0;border-bottom:1px solid var(--kolor-linia);font-size:var(--fs-l)}
+  .kategorie-pasek a[aria-current]{border-bottom-color:var(--kolor-linia)}
+}
+
+
+/* === Karta produktu w siatce === */
+/* karta produktu w siatce */
+.produkty{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--o-5)}
+.karta{display:flex;flex-direction:column;background:var(--kolor-tlo);border:1px solid var(--kolor-linia);border-radius:var(--r-m);overflow:hidden;transition:box-shadow .2s,border-color .2s}
+@media (hover:hover){.karta:hover{box-shadow:var(--cien-2);border-color:transparent}}
+.karta__link{display:flex;flex-direction:column;flex:1;text-decoration:none;padding:var(--o-2) var(--o-2) 0}
+.karta__opis{padding:var(--o-3) var(--o-2) 0;display:flex;flex-direction:column;gap:6px;flex:1}
+/* 8.12 (Grzegorz, ramka 24:183: „fonty za duże, btn trochę za duże, zmniejszyć wysokość kart”): nazwa 15 px w 2 wierszach, cena 18 px, przycisk 38 px; dostępność tylko na stronie produktu */
+.karta__nazwa{font-size:15px;letter-spacing:0;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:0;min-height:2.7em}
+.karta__cena{font-size:var(--fs-l);font-weight:var(--w-najmocniejszy);margin-top:auto}
+.karta__omnibus{font-size:11px;color:var(--kolor-tekst-2);line-height:1.35}
+.karta__akcja{padding:var(--o-3) var(--o-3) var(--o-3)}
+.karta__akcja .przycisk{width:100%;position:relative;min-height:38px;font-size:var(--fs-s);gap:6px}
+.karta__akcja .przycisk .ikona{width:18px;height:18px}
+.karta__akcja .przycisk::after{content:"";position:absolute;left:0;right:0;top:-3px;bottom:-3px}
+.karta .dostepnosc{display:none}
+/* kadr zdjęcia w karcie 5:4 bez przycinania (contain): packshoty z Allegro mają własny biały margines, karta niższa o ok. 1/5 */
+.karta .foto{aspect-ratio:5/4}
+.karta .foto--zdjecie img{padding:3%}
+.plakietka{position:absolute;top:var(--o-3);left:var(--o-3);background:var(--kolor-promocja);color:#fff;font-size:11px;font-weight:var(--w-najmocniejszy);padding:3px 9px;border-radius:var(--r-pelny)}
+@media (max-width:1100px){.produkty{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:760px){
+  .produkty{grid-template-columns:repeat(2,1fr);gap:var(--o-3)}
+  .karta__link{padding:var(--o-2) var(--o-2) 0}
+  .karta__opis{padding:var(--o-3) var(--o-1) 0}
+  .karta__opis{gap:6px}
+  .karta__nazwa{font-size:13px;line-height:1.3;-webkit-line-clamp:2;min-height:2.6em}
+  .karta__cena{font-size:16px}
+  .karta .dostepnosc{font-size:var(--fs-xs)}
+  .karta .dostepnosc .ikona{width:16px;height:16px}
+  .karta__omnibus{font-size:11px}
+  .karta__akcja{padding:var(--o-2) var(--o-2) var(--o-2)}
+  /* przycisk niższy (40 px), pole dotyku dalej 44 px (Grzegorz 7.12 „mniejsze karty produktu”) */
+  .karta__akcja .przycisk{position:relative;min-height:36px;padding:0 var(--o-2);font-size:13px;gap:6px}
+  .karta__akcja .przycisk .ikona{width:18px;height:18px}
+  .karta__akcja .przycisk::after{content:"";position:absolute;left:0;right:0;top:-4px;bottom:-4px}
+}
+
+/* === Okruszki === */
+/* okruszki */
+.okruszki{font-size:var(--fs-s);color:var(--kolor-tekst-2);padding:var(--o-4) 0 0;display:flex;flex-wrap:wrap;gap:var(--o-2);align-items:center}
+.okruszki a{text-decoration:none;min-height:var(--cel-dotyku);display:inline-flex;align-items:center}
+.okruszki a:hover{color:var(--kolor-niebieski)}
+
+/* === Pole ilości === */
+.ilosc{display:inline-flex;align-items:center;border:1px solid var(--kolor-linia);border-radius:var(--r-pelny);height:52px}
+.ilosc button{width:var(--cel-dotyku);height:100%;border:0;background:none;font-size:20px;cursor:pointer;color:var(--kolor-granat)}
+.ilosc input{width:40px;height:100%;border:0;text-align:center;font-weight:var(--w-mocny);background:none}
+
+/* === Strona tekstowa === */
+/* strony tekstowe */
+.tekstowa{max-width:760px}
+.tekstowa h1{font-size:clamp(30px,3.4vw,44px)}
+.dane{display:grid;gap:var(--o-1);margin:0}
+.kontakt-mail{display:inline-flex;align-items:center;gap:var(--o-3);font-size:clamp(18px,2.4vw,26px);font-weight:var(--w-najmocniejszy);color:var(--kolor-niebieski);text-decoration:none;overflow-wrap:anywhere;min-height:var(--cel-dotyku)}
+.karta-info{background:var(--kolor-blekit-jasny);border-radius:var(--r-l);padding:var(--o-5);margin-top:var(--o-6)}
+.karta-info h2{font-size:var(--fs-l)}
+
+/* === Stopka z danymi firmy === */
+/* stopka (8.12: kolumny firmy, kategorii, informacji i zakupów, pas płatności i dostawy, „Do góry”) */
+.stopka{position:relative;background:var(--kolor-granat);color:rgba(255,255,255,.8);margin-top:var(--o-8);padding:var(--o-8) 0 var(--o-5);font-size:var(--fs-s);overflow:hidden}
+.stopka::before{content:"";position:absolute;right:-180px;top:-220px;width:560px;height:560px;border-radius:50%;background:radial-gradient(circle,rgba(0,87,254,.35),transparent 68%);pointer-events:none}
+.stopka>.kontener{position:relative}
+.stopka__kol{display:grid;grid-template-columns:1.35fr 1.35fr 1.05fr .8fr;gap:var(--o-6)}
+.stopka__logo{height:48px;width:auto;filter:brightness(0) invert(1);margin-bottom:var(--o-4)}
+.stopka__firma p{margin:0;line-height:1.7}
+.stopka h3{color:#fff;font-size:var(--fs-m);margin:0 0 var(--o-3)}
+.stopka ul{list-style:none;margin:0;padding:0}
+.stopka li a{display:inline-flex;align-items:center;min-height:34px;text-decoration:none}
+.stopka a:hover{color:#fff}
+.stopka a[href^="mailto"]{overflow-wrap:anywhere}
+.stopka__kategorie ul{display:grid;grid-template-columns:1fr;column-gap:var(--o-5)}
+@media (min-width:1101px){.stopka__kategorie ul{grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(5,auto)}}
+.stopka__promo{color:#FF8A9B!important;font-weight:700}
+.stopka__krotkie{color:#FFC48A!important;font-weight:700}
+.stopka__mail{display:inline-flex;align-items:center;gap:var(--o-3);margin-top:var(--o-5);padding:12px 18px 12px 12px;border-radius:var(--r-m);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:#fff;text-decoration:none;max-width:100%}
+.stopka__mail:hover{background:rgba(255,255,255,.12)}
+.stopka__mail-ik{width:40px;height:40px;border-radius:50%;background:var(--kolor-niebieski);display:grid;place-items:center;flex:none}
+.stopka__mail-ik .ikona{width:20px;height:20px}
+.stopka__mail>span:last-child{display:grid;min-width:0}
+.stopka__mail-nad{font-size:var(--fs-xs);color:rgba(255,255,255,.7)}
+.stopka__pas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--o-4);margin-top:var(--o-7)}
+/* 8.12 (Grzegorz: „dopracuj tę sekcję”): trzy równe karty, ikony 3D z pasa zakupów, podpis, etykiety z ikonami */
+.stopka__pas-poz{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;align-content:center;column-gap:var(--o-3);padding:var(--o-5) var(--o-4);border-radius:var(--r-l);background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.035));border:1px solid rgba(255,255,255,.12)}
+.stopka__pas-ik{grid-column:1;grid-row:1/3;position:relative;width:60px;height:60px;display:grid;place-items:center;align-self:center}
+.stopka__pas-ik::before{content:"";position:absolute;inset:6px;border-radius:50%;background:radial-gradient(circle,rgba(0,87,254,.55),rgba(0,87,254,0) 70%)}
+.stopka__pas-ik img{position:relative;width:100%;height:100%;object-fit:contain}
+.stopka__pas-tresc{display:contents}
+.stopka__pas-tresc h3{grid-column:2;grid-row:1;align-self:end}
+.stopka__pas-tresc p{grid-column:2;grid-row:2;align-self:start}
+.stopka__pas h3{font-size:var(--fs-m);margin:4px 0 2px}
+.stopka__pas p{margin:0;color:rgba(255,255,255,.72)}
+.stopka__dol{display:flex;justify-content:space-between;align-items:center;gap:var(--o-4);border-top:1px solid rgba(255,255,255,.14);margin-top:var(--o-6);padding-top:var(--o-4);font-size:var(--fs-xs)}
+.stopka__dol>span{opacity:.7}
+.stopka__gora{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:#fff;font-weight:700;text-decoration:none}
+.stopka__gora .ikona{width:18px;height:18px}
+@media (max-width:1100px){.stopka__kol{grid-template-columns:1fr 1fr 1fr}.stopka__kol>:first-child{grid-column:1/-1}.stopka__pas-poz{padding:var(--o-4)}.stopka__pas-ik{width:52px;height:52px}}
+@media (max-width:760px){.stopka__pas{grid-template-columns:1fr;gap:var(--o-3)}.stopka__pas-poz{padding:var(--o-4)}.stopka__pas-ik{width:48px;height:48px}}
+@media (max-width:760px){.stopka__kol{grid-template-columns:1fr 1fr}.stopka__kategorie{grid-row:span 2}.stopka::before{width:360px;height:360px;right:-160px;top:-160px}}
+
+/* === Potwierdzenie dodania do koszyka === */
+/* potwierdzenie dodania */
+.toast{position:fixed;right:var(--o-5);bottom:var(--o-5);z-index:80;display:flex;align-items:center;gap:var(--o-4);background:var(--kolor-granat);color:#fff;padding:var(--o-3) var(--o-3) var(--o-3) var(--o-5);border-radius:var(--r-pelny);box-shadow:var(--cien-2);transform:translateY(20px);opacity:0;visibility:hidden;transition:transform .25s,opacity .25s,visibility .25s}
+.toast.widoczny{transform:none;opacity:1;visibility:visible}
+.toast .przycisk{background:#fff;border-color:#fff;color:var(--kolor-granat);min-height:40px}
+@media (max-width:560px){.toast{left:var(--o-3);right:var(--o-3);bottom:var(--o-3);border-radius:var(--r-m);flex-wrap:wrap;justify-content:space-between;gap:var(--o-2) var(--o-3);padding-left:var(--o-4)}.toast>span,.toast .przycisk{white-space:nowrap}.toast .przycisk{padding:0 var(--o-4)}}
+body.ma-przypiety .toast{bottom:88px}
+
+/* === Zdjęcie produktu (kafel kwadratowy, zdjęcie z ofert Allegro) === */
+.foto{position:relative;aspect-ratio:1;border-radius:var(--r-s);background:var(--kolor-blekit-jasny);display:grid;place-items:center;color:#B7C3DA;overflow:hidden}
+.foto .ikona{width:40%;height:40%;stroke-width:1}
+.foto::after{content:attr(data-podpis);position:absolute;left:0;right:0;bottom:var(--o-3);text-align:center;font-size:12px;color:var(--kolor-tekst-2)}
+.foto--zdjecie{background:#fff;color:inherit}
+.foto--zdjecie::after{display:none}
+.foto--zdjecie img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:6%}
+
+/* === Karta produktu: dostępność i plakietka rabatu === */
+.dostepnosc{display:flex;align-items:center;gap:6px;color:var(--kolor-sukces)}
+.dostepnosc .ikona{width:18px;height:18px}
+.rabat{display:inline-block;background:var(--kolor-promocja);color:#fff;font-size:11px;font-weight:var(--w-najmocniejszy);padding:1px 6px;border-radius:4px;margin-right:6px}
+
+/* === Formularz: pole, błąd przy polu, zgoda === */
+.pole{display:grid;gap:6px;font-size:var(--fs-s);font-weight:600}
+.pole.pelne{grid-column:1/-1}
+.pole input{height:50px;border:1px solid var(--kolor-linia);border-radius:var(--r-s);padding:0 var(--o-4);font-size:var(--fs-m);font-weight:var(--w-normal);background:var(--kolor-tlo)}
+.pole input:focus{outline:none;border-color:var(--kolor-niebieski);box-shadow:0 0 0 3px var(--kolor-blekit)}
+.pole input[aria-invalid=true]{border-color:var(--kolor-blad)}
+.pole__blad{color:var(--kolor-blad);font-weight:var(--w-normal);font-size:var(--fs-xs)}
+.pole__wym{color:var(--kolor-blad);margin-left:2px}
+.zgoda{display:flex;gap:var(--o-3);align-items:flex-start;min-height:var(--cel-dotyku);padding:var(--o-2) 0;font-size:var(--fs-s);cursor:pointer}
+.zgoda input{width:22px;height:22px;margin:0;accent-color:var(--kolor-niebieski);flex:none}
+.zgoda--blad input{outline:2px solid var(--kolor-blad);outline-offset:2px}
+.zgoda__blad{display:block;color:var(--kolor-blad);font-size:var(--fs-xs);margin:-4px 0 var(--o-2) 34px}
+/* linki tekstowe na telefonie: pole dotyku 44 px bez zmiany układu (padding zjada ujemny margines; audyt 7.12) */
+@media (max-width:760px),(pointer:coarse){.belka a,.stopka p a,.kup__info a,.konto__blok form>a,.konto__blok p a,.uklad-2 p>a{padding-block:14px;margin-block:-14px}}
+
+/* Dodatki 8.12.2026 (Code&Pixel): darmowa dostawa z paskiem, rabaty ilościowe, krótkie daty */
+.belka .kontener{flex-wrap:wrap}
+.belka__dostawa{display:inline-flex;align-items:center;gap:6px;font-weight:var(--w-mocny)}
+.belka__dostawa .ikona{width:16px;height:16px;stroke-width:1.8}
+@media (max-width:560px){.belka .kontener{justify-content:center;gap:0 var(--o-4);padding-block:4px}}
+.pasek-dostawy{display:grid;gap:var(--o-2);padding:var(--o-3) var(--o-4);border-radius:var(--r-m);background:var(--kolor-tlo);border:1px solid var(--kolor-linia)}
+.pasek-dostawy__tekst{margin:0;display:flex;align-items:center;gap:6px;font-size:var(--fs-s)}
+.pasek-dostawy__tekst b{color:var(--kolor-niebieski)}
+.pasek-dostawy__tekst .ikona{width:20px;height:20px;color:var(--kolor-sukces)}
+.pasek-dostawy__tor{height:8px;border-radius:var(--r-pelny);background:var(--kolor-blekit);overflow:hidden}
+.pasek-dostawy__tor>span{display:block;height:100%;border-radius:inherit;background:var(--kolor-niebieski);transition:width .3s ease}
+.pasek-dostawy--ok{border-color:var(--kolor-sukces);background:#EDF7F1}
+.pasek-dostawy--ok .pasek-dostawy__tekst{font-weight:var(--w-najmocniejszy);color:var(--kolor-sukces)}
+.pasek-dostawy--ok .pasek-dostawy__tor>span{background:var(--kolor-sukces)}
+@media (prefers-reduced-motion:reduce){.pasek-dostawy__tor>span{transition:none}}
+.koszt-dostawy--darmowa{color:var(--kolor-sukces);font-weight:var(--w-najmocniejszy)}
+.wiersz--rabat .rabat-il-suma{color:var(--kolor-sukces);font-weight:var(--w-najmocniejszy)}
+.rabaty-il{display:grid;gap:var(--o-3);padding:var(--o-4);border-radius:var(--r-m);background:var(--kolor-blekit-jasny);border:1px solid var(--kolor-linia)}
+.rabaty-il__tytul{margin:0;display:flex;align-items:center;gap:var(--o-2);font-weight:var(--w-najmocniejszy)}
+.rabaty-il__tytul .ikona{width:20px;height:20px;color:var(--kolor-niebieski)}
+.rabaty-il__progi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--o-2)}
+.rabaty-il__progi button{display:grid;gap:2px;justify-items:start;text-align:left;min-height:44px;padding:var(--o-2) var(--o-3);border:1.5px solid var(--kolor-linia);border-radius:var(--r-s);background:var(--kolor-tlo);color:var(--kolor-tekst);font:inherit;cursor:pointer}
+.rabaty-il__progi button[aria-pressed="true"]{border-color:var(--kolor-niebieski);box-shadow:inset 0 0 0 1px var(--kolor-niebieski)}
+.rabaty-il__ile{font-size:12px;color:var(--kolor-tekst-2)}
+.rabaty-il__cena{font-size:var(--fs-l);line-height:1.15}
+.rabaty-il__za{font-size:12px;color:var(--kolor-tekst-2)}
+.rabaty-il__progi button[data-prog]:not([data-prog="1"]) .rabaty-il__za{color:var(--kolor-sukces);font-weight:var(--w-mocny)}
+.rabaty-il__stan{margin:0;font-size:var(--fs-s)}
+.rabaty-il__stan b{color:var(--kolor-sukces)}
+@media (hover:hover) and (pointer:fine){.rabaty-il__progi button:hover{border-color:var(--kolor-niebieski)}}
+@media (max-width:400px){.rabaty-il{padding:var(--o-3)}.rabaty-il__progi button{padding:var(--o-2)}.rabaty-il__cena{font-size:var(--fs-m,16px)}}
+.pozycja__rabat{font-size:12px;color:var(--kolor-tekst-2)}
+.pozycja__rabat--jest{color:var(--kolor-sukces);font-weight:var(--w-mocny)}
+.plakietka--krotka{background:#B45309}
+.karta__waznosc{font-size:12px;color:#8A3F06}
+.karta__waznosc b{font-weight:var(--w-najmocniejszy)}
+.kup__krotka{margin:0;display:flex;align-items:center;gap:var(--o-2);font-size:var(--fs-s);color:#8A3F06}
+.kup__krotka .ikona{width:20px;height:20px}
+.kup__darmowa{color:var(--kolor-sukces)}
+.krotkie-info{display:flex;align-items:center;gap:var(--o-3);margin:0 0 var(--o-5);padding:var(--o-3) var(--o-4);border-radius:var(--r-m);background:#FFF4E6;color:#5C2B04;font-size:var(--fs-s)}
+.krotkie-info .ikona{width:22px;height:22px;flex:none;color:#B45309}
