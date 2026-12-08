@@ -1668,3 +1668,47 @@ main:has(>.newsletter-pas:last-child)~.stopka{margin-top:0}
 .program-kroki h3{margin:2px 0 4px;font-size:var(--fs-m)}
 .program-kroki p{margin:0;color:var(--kolor-tekst-2);font-size:var(--fs-s)}
 .program-akcje{display:flex;flex-wrap:wrap;gap:var(--o-3);margin-top:var(--o-5)}
+
+/* Autocomplete: ten sam katalog i dopasowanie co na liście wyników. */
+.szukaj-panel{position:absolute;top:calc(100% + 10px);left:0;right:0;z-index:90;background:#fff;border:1px solid var(--kolor-linia);border-radius:var(--r-l);box-shadow:var(--cien-2);overflow:hidden}
+.szukaj-panel[hidden]{display:none}
+.szukaj-panel__naglowek,.szukaj-panel__pomoc{margin:0;padding:12px 18px;font-size:12px;color:var(--kolor-tekst-2);background:var(--kolor-blekit-jasny)}
+.szukaj-panel__naglowek{font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+#szukaj-lista{max-height:min(420px,55dvh);overflow-y:auto;overscroll-behavior:contain}
+.szukaj-wynik{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--kolor-linia);text-decoration:none;font-size:13px;line-height:1.45}
+.szukaj-wynik img{width:48px;height:48px;object-fit:contain}.szukaj-wynik b{white-space:nowrap;color:var(--kolor-niebieski)}
+.szukaj-wszystkie{display:flex;align-items:center;justify-content:space-between;padding:15px 18px;font-size:14px;font-weight:800;color:var(--kolor-niebieski);text-decoration:none}
+.szukaj-panel [role=option]:hover,.szukaj-panel [aria-selected=true]{background:var(--kolor-blekit);box-shadow:inset 3px 0 var(--kolor-niebieski)}
+/* Dodawanie: blokada, spinner, potwierdzenie i krótki ruch ikony koszyka. */
+.spinner{display:inline-block;width:20px;height:20px;flex-shrink:0;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:fiu-obrot .7s linear infinite}
+@keyframes fiu-obrot{to{transform:rotate(360deg)}}
+@keyframes fiu-koszyk{0%,100%{transform:translateY(0)}40%{transform:translateY(-5px) rotate(-8deg)}70%{transform:translateY(1px) rotate(5deg)}}
+[data-do-koszyka]{transition:background .2s,box-shadow .2s,transform .2s}
+[data-do-koszyka]:active{transform:scale(.97)}
+[data-do-koszyka].dodawanie,[data-do-koszyka].dodano{opacity:1;cursor:wait;min-width:0}
+[data-do-koszyka].dodano{background:var(--kolor-sukces);border-color:var(--kolor-sukces);color:white}
+.koszyk-zajety [data-do-koszyka]:not(.dodawanie):not(.dodano){opacity:.6;cursor:wait}
+.koszyk-zajety .naglowek a[href="koszyk.html"] .ikona{animation:fiu-koszyk .65s ease infinite}
+.koszyk-status{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100% - 32px);padding:16px 24px;border:1px solid var(--kolor-linia);border-radius:var(--r-pelny);background:white;box-shadow:var(--cien-2);font-size:14px;font-weight:700;color:var(--kolor-niebieski)}
+.koszyk-status[hidden]{display:none}.ma-przypiety .koszyk-status{bottom:88px}
+.koszyk-zawartosc{position:relative;transition:opacity .2s}.koszyk-zawartosc[aria-busy=true]{opacity:.55;cursor:wait}
+/* Koszyk: przejrzyste podsumowanie, dobieranie ilości i uzupełnienia. */
+.koszyk-kroki{display:flex;align-items:center;gap:32px;margin:0 0 32px;color:var(--kolor-tekst-2);font-size:13px}
+.koszyk-kroki span{display:flex;align-items:center;gap:8px}.koszyk-kroki b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--kolor-blekit)}
+.koszyk-kroki [aria-current]{color:var(--kolor-niebieski);font-weight:800}.koszyk-kroki [aria-current] b{background:var(--kolor-niebieski);color:#fff}
+.koszyk-glowa{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:24px}.koszyk-glowa h1{margin:6px 0 0}.koszyk-glowa>span{font-size:14px;color:var(--kolor-tekst-2)}
+.koszyk-etykieta{display:block;color:var(--kolor-niebieski);font-size:12px;font-weight:800;letter-spacing:.05em;margin:0 0 8px}
+.koszyk-zaufanie{margin:4px 0 0;font-size:12px;line-height:1.9;color:var(--kolor-tekst-2);text-align:center}.koszyk-zaufanie a{color:inherit}
+.koszyk-propozycje{display:grid;gap:40px;margin-top:40px}.koszyk-propozycje[hidden],.koszyk-upsell[hidden],.koszyk-domknij[hidden]{display:none}
+.koszyk-sekcja-glowa{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:20px}.koszyk-sekcja-glowa h2{margin:0;font-size:26px;letter-spacing:-.03em}.koszyk-sekcja-glowa>p,.koszyk-sekcja-glowa>a{font-size:13px;color:var(--kolor-tekst-2);margin:0}.koszyk-sekcja-glowa>a{color:var(--kolor-niebieski);font-weight:700}
+.koszyk-domknij{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center;background:var(--kolor-blekit);border:1px solid #d2e0ff;border-radius:var(--r-l);padding:32px}
+.koszyk-domknij h2{font-size:26px;line-height:1.3;letter-spacing:-.03em;margin:0 0 12px}.koszyk-domknij p{font-size:14px;margin:0;color:var(--kolor-tekst-2)}
+.koszyk-domknij__produkt{padding:18px;background:#fff;border-radius:var(--r-m);display:grid;gap:16px}.koszyk-domknij__produkt>a{display:flex;align-items:center;gap:16px;text-decoration:none;font-size:14px;font-weight:700}.koszyk-domknij__produkt img{object-fit:contain;flex-shrink:0}.koszyk-domknij__produkt b{display:block;color:var(--kolor-niebieski);margin-top:8px;font-size:18px}
+#koszyk-upsell-lista{display:grid;gap:12px}.koszyk-okazja{display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:20px;padding:20px;border:1px solid var(--kolor-linia);border-radius:var(--r-m)}
+.koszyk-okazja>img{width:64px;height:64px;object-fit:contain}.koszyk-okazja h3{margin:0 0 6px;font-size:14px}.koszyk-okazja p{margin:0;font-size:13px;color:var(--kolor-tekst-2)}.koszyk-okazja .koszyk-etykieta{color:var(--kolor-sukces);letter-spacing:0}
+.koszyk-cross{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.koszyk-polecany{display:flex;flex-direction:column;min-width:0}.koszyk-polecany .karta{flex:1}.koszyk-polecany__powod{font-size:12px;font-weight:700;color:var(--kolor-tekst-2);margin:0 0 10px}.koszyk-polecany .karta__akcja{flex-wrap:wrap}.koszyk-polecany .karta__akcja>.przycisk{flex:1}
+@media(max-width:960px){.koszyk-cross{grid-template-columns:repeat(2,minmax(0,1fr))}.koszyk-domknij{gap:20px;padding:24px}.koszyk-zawartosc .podsumowanie{margin-top:0}}
+@media(max-width:560px){.szukaj-wynik{gap:8px;padding:10px;font-size:12px;grid-template-columns:40px minmax(0,1fr) auto}.szukaj-wynik img{width:40px;height:40px}.szukaj-panel__pomoc{font-size:11px}.koszyk-kroki{gap:12px;font-size:11px;justify-content:space-between}.koszyk-kroki span{gap:4px}.koszyk-kroki b{width:21px;height:21px;flex-shrink:0}.koszyk-glowa{align-items:start;flex-direction:column;gap:10px}.koszyk-domknij{grid-template-columns:1fr;padding:20px}.koszyk-domknij h2,.koszyk-sekcja-glowa h2{font-size:23px}.koszyk-sekcja-glowa{align-items:start;flex-direction:column;gap:10px}.koszyk-okazja{grid-template-columns:48px minmax(0,1fr);gap:12px;padding:16px}.koszyk-okazja>img{width:48px;height:48px}.koszyk-okazja>.przycisk{grid-column:1/-1;width:100%}.koszyk-cross{gap:10px}.koszyk-polecany .karta__akcja{gap:8px}.koszyk-propozycje{gap:32px}.koszyk-zawartosc .pasek-dostawy__tekst{display:block}.koszyk-status{padding:14px 18px;font-size:13px}}
+@media(prefers-reduced-motion:reduce){.spinner,.koszyk-zajety .naglowek a[href="koszyk.html"] .ikona{animation:none}[data-do-koszyka],.koszyk-zawartosc{transition:none}[data-do-koszyka]:active{transform:none}}
+
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
