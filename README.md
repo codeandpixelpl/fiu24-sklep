@@ -1,7 +1,7 @@
 # FIU24 Farmacja i Uroda: prototyp sklepu internetowego
 
 Klikalny prototyp sklepu w HTML, CSS i JavaScript, bez serwera i bazy danych.
-Koszyk, ulubione i zamówienie działają w przeglądarce (localStorage). Płatność to atrapa.
+Koszyk i zamówienie działają w przeglądarce (sessionStorage), a ulubione w localStorage. Płatność to atrapa.
 
 ## Podgląd lokalny
 
@@ -55,3 +55,27 @@ Ceny dostawy, sposoby płatności i zamówienie działają jako prototyp. Bramk�
 Strona nie ładuje zasobów z zewnętrznych serwerów i nie śledzi odwiedzających. Font jest lokalny.
 Strony płatności i potwierdzenia mają `noindex` celowo: to kroki zamówienia, nie treść do wyszukiwarki.
 Treść polityki prywatności, regulaminu i klauzul przy formularzach (zamówienie, newsletter, konto) zatwierdza klient jako administrator danych.
+
+
+## Wyszukiwarka i koszyk — 8.12.2026
+
+- Podpowiedzi od 2 znaków: zdjęcie, nazwa, cena i link do wszystkich wyników. Obsługa strzałek, Enter, Escape, Tab i kliknięcia poza panelem. Dopasowanie wielu słów w dowolnej kolejności, bez rozróżniania polskich znaków i wielkości liter, wspólne z listą wyników.
+- Dodawanie: spinner → potwierdzenie, animowana ikona koszyka i blokada ponownych kliknięć oraz przejścia do koszyka/zamówienia przez 850 ms. Zapis następuje od razu; interfejs odblokowuje się także po błędzie zapisu. Animacje respektują ograniczenie ruchu w systemie.
+- Koszyk pokazuje rabaty za kolejne sztuki z dokładnym kosztem zwiększenia ilości, produkty uzupełniające i produkt pozwalający uzyskać darmową dostawę (gdy taka pojedyncza propozycja istnieje). Propozycje i kwoty odświeżają się po zmianie zawartości. Rekomendacje obejmują kosmetyki, higienę, chemię gospodarczą oraz dom i ogród.
+- Pusty koszyk pozostaje pusty, bez automatycznych pozycji demonstracyjnych. Próg 99 zł i rabaty 5% / 10% pozostają przykładami do potwierdzenia z klientem.
+
+### Test przeglądarkowy
+
+Wymagany Node.js i lokalna instalacja `playwright` (lub `playwright-core` z zainstalowaną przeglądarką Chromium). Skrypt nie dodaje zależności do prototypu. Uruchom serwer z katalogu repozytorium:
+
+```bash
+python3 -m http.server 8765 --bind 127.0.0.1
+```
+
+W drugim terminalu, z katalogu repozytorium:
+
+```bash
+PLAYWRIGHT_MODULE=/bezwzgledna/sciezka/do/node_modules/playwright node tests/store-smoke.cjs
+```
+
+Opcjonalne zmienne: `BASE_URL` (domyślnie `http://127.0.0.1:8765`), `CHROMIUM_PATH` (plik wykonywalny przeglądarki), `SCREENSHOT_DIR` (istniejący katalog na zrzuty). Test sprawdza autocomplete, klawiaturę, wielokrotne kliknięcia, rabaty, dostawę, rekomendacje, pusty koszyk, zachowanie sesji, zamówienie, widoki 320/390 px i ograniczenie ruchu.

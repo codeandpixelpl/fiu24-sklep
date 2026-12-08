@@ -260,6 +260,45 @@ if(tor){
 
 // produkty z ofert Allegro (js/produkty.js)
 var PR=window.FIU_PRODUKTY||[],PRid={};PR.forEach(function(o){PRid[o.id]=o});
+// Jedno dopasowanie dla podpowiedzi i pełnej listy wyników.
+function normalizujSzukane(t){return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l').replace(/[’']/g,'').trim()}
+function pasujeSzukane(o,q){var tekst=normalizujSzukane(o.nazwa+' '+o.kat+' '+JSON.stringify(o.parametry||{}));return normalizujSzukane(q).split(/\s+/).every(function(w){return tekst.indexOf(w)>-1})}
+(function(){
+  var form=nag.querySelector('.szukaj'),input=form.querySelector('input'),active=-1;
+  input.value=par.get('q')||'';
+  input.setAttribute('role','combobox');input.setAttribute('aria-autocomplete','list');
+  input.setAttribute('aria-expanded','false');input.setAttribute('aria-controls','szukaj-lista');input.autocomplete='off';
+  var panel=document.createElement('div');panel.className='szukaj-panel';panel.hidden=true;
+  panel.innerHTML='<p class="szukaj-panel__naglowek">Produkty w naszej ofercie</p><div id="szukaj-lista" role="listbox" aria-label="Podpowiedzi produktów"></div><p class="szukaj-panel__pomoc">↑ ↓ wybierz · Enter otwórz · Esc zamknij</p>';
+  form.appendChild(panel);
+  var lista=panel.querySelector('[role=listbox]'),status=document.createElement('span');status.className='sr-only';status.setAttribute('role','status');form.appendChild(status);
+  function zamknij(){panel.hidden=true;input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');active=-1}
+  function opcje(){return lista.querySelectorAll('[role=option]')}
+  function pokaz(){var q=input.value.trim();active=-1;input.removeAttribute('aria-activedescendant');
+    if(q.length<2){zamknij();status.textContent='Wpisz co najmniej 2 znaki.';return}
+    var wyniki=PR.filter(function(o){return pasujeSzukane(o,q)});
+    lista.innerHTML=wyniki.slice(0,5).map(function(o,i){return '<a role="option" aria-selected="false" tabindex="-1" id="szukaj-opcja-'+i+'" class="szukaj-wynik" href="produkt.html?id='+o.id+'"><img src="'+o.foto+'" alt="" width="48" height="48"><span>'+esc(o.nazwa)+'</span><b>'+o.cena+'</b></a>'}).join('')+
+      (wyniki.length?'<a role="option" aria-selected="false" tabindex="-1" id="szukaj-wszystkie" class="szukaj-wszystkie" href="kategoria.html?q='+encodeURIComponent(q)+'">Zobacz wszystkie wyniki ('+wyniki.length+') '+ni('prawo')+'</a>':'');
+    panel.querySelector('.szukaj-panel__naglowek').textContent=wyniki.length?'Produkty w naszej ofercie':'Nie znaleźliśmy produktów';
+    panel.querySelector('.szukaj-panel__pomoc').textContent=wyniki.length?'↑ ↓ wybierz · Enter otwórz · Esc zamknij':'Spróbuj innej nazwy lub marki.';
+    status.textContent=wyniki.length?liczbaProd(wyniki.length)+'. Strzałkami wybierz podpowiedź.':'Brak wyników. Spróbuj innej nazwy.';
+    panel.hidden=false;input.setAttribute('aria-expanded','true');
+  }
+  input.addEventListener('input',pokaz);input.addEventListener('focus',function(){if(input.value.trim().length>=2)pokaz()});
+  input.addEventListener('keydown',function(e){
+    if(e.isComposing)return;
+    if(e.key==='Escape'){zamknij();return}
+    if(e.key==='Tab'){zamknij();return}
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(panel.hidden)pokaz();var opts=opcje();if(!opts.length)return;
+      active=active<0?(e.key==='ArrowDown'?0:opts.length-1):(active+(e.key==='ArrowDown'?1:-1)+opts.length)%opts.length;
+      opts.forEach(function(a,i){a.setAttribute('aria-selected',i===active)});input.setAttribute('aria-activedescendant',opts[active].id);opts[active].scrollIntoView({block:'nearest'});
+    }else if(e.key==='Enter'&&!panel.hidden&&active>=0){e.preventDefault();opcje()[active].click()}
+  });
+  form.addEventListener('submit',function(e){if(input.value.trim().length<2){e.preventDefault();status.textContent='Wpisz co najmniej 2 znaki.';input.focus()}else zamknij()});
+  form.addEventListener('focusout',function(e){if(!form.contains(e.relatedTarget))zamknij()});
+  document.addEventListener('pointerdown',function(e){if(!form.contains(e.target))zamknij()});
+})();
+
 // pasy tematyczne (Grzegorz 8.12 11:21 „można jeszcze urozmaicić te banery, mają dużo wolnej przestrzeni”): karta polecanego produktu ze sceny i szybkie linki;
 // cały pas dalej prowadzi do kategorii (klik poza linkami), właściwe linki to przycisk, szybkie linki i karta
 document.querySelectorAll('.temat__polecany[data-polecany]').forEach(function(a){var o=PRid[a.dataset.polecany];if(!o){a.remove();return}
@@ -314,7 +353,7 @@ document.querySelectorAll('[data-produkty]').forEach(function(el){
   else if(t==='kategoria'){var q=(par.get('q')||'').trim(),kz=KAT.some(function(x){return x[0]===biez});
     el.dataset.limit=PR.length;
     if(q.length===1)lista=[];
-    else if(q)lista=PR.filter(function(o){return o.nazwa.toLowerCase().indexOf(q.toLowerCase())>-1});
+    else if(q)lista=PR.filter(function(o){return pasujeSzukane(o,q)});
     else if(par.get('krotkie'))lista=PR.filter(function(o){return KROTKIE[o.id]});
     else if(par.get('promo'))lista=PR.filter(function(o){return o.rabat});
     else if(kz)lista=PR.filter(function(o){return o.kat===biez});
@@ -389,7 +428,7 @@ if(strona==='produkt'){
       pil.addEventListener('input',odswiezRabat);odswiezRabat()}
   }
 }
-// koszyk (w prototypie: gdy pusty, dwie przykładowe pozycje z oferty)
+// Koszyk w sesji przeglądarki; bez automatycznego dodawania produktów.
 function poz(){try{return JSON.parse(sessionStorage.getItem('fiu-poz')||'{}')}catch(e){return {}}}
 function zapiszPoz(o){sessionStorage.setItem('fiu-poz',JSON.stringify(o))}
 var DOST={punkt:{n:'Paczkomat lub punkt odbioru',c:10.49},kurier:{n:'Kurier',c:10.49}},PLAT={blik:'BLIK',przelew:'Szybki przelew',karta:'Karta płatnicza'};
@@ -399,6 +438,33 @@ function sumaProd(){var o=poz(),s=0;Object.keys(o).forEach(function(id){if(PRid[
 function sumaRabatu(){var o=poz(),r=0;Object.keys(o).forEach(function(id){var p=PRid[id];if(p)r+=(zl(p.cena)-cenaPoRabacie(p,o[id]))*o[id]});return Math.round(r*100)/100}
 function kosztDost(k){var s=sumaProd()-sumaRabatu();return s<=0?0:s>=PROG?0:DOST[k||wybDost()].c}
 function doZaplaty(){var s=sumaProd();return s-sumaRabatu()+kosztDost()}
+// Propozycje wynikają z katalogu i bieżącego koszyka, bez fikcyjnych danych o popularności.
+function rysujPropozycje(){
+  var sekcja=document.getElementById('koszyk-propozycje');if(!sekcja)return;
+  var o=poz(),ids=Object.keys(o).filter(function(id){return PRid[id]}),po=sumaProd()-sumaRabatu(),brak=Math.max(0,PROG-po);
+  sekcja.hidden=!ids.length;
+  var licznik=document.getElementById('koszyk-ile');if(licznik)licznik.textContent=ilePoz()+' szt. w koszyku';
+  if(!ids.length)return;
+  // Uzupełnienia do kosmetyków, higieny i domu; nie dobieramy suplementów ani leków.
+  var grupy=[['19080154207','19080133468'],['17807463298','18379474282'],['18637991765','14123176323','14098160287'],['17061299803','19057730896','19057768762']];
+  var kat=ids.map(function(id){return PRid[id].kat}),wybrane=[];
+  grupy.forEach(function(g){if(g.some(function(id){return !!o[id]}))g.forEach(function(id){if(PRid[id]&&!o[id]&&wybrane.indexOf(PRid[id])<0)wybrane.push(PRid[id])})});
+  function dozwolony(p){return ['kosmetyki','higiena','chemia-gospodarcza','dom-i-ogrod'].indexOf(p.kat)>-1}
+  var dostepne=PR.filter(function(p){return !o[p.id]&&dozwolony(p)});
+  var pasujace=dostepne.filter(function(p){return kat.indexOf(p.kat)>-1}).sort(function(a,b){return zl(a.cena)-zl(b.cena)});
+  pasujace.concat(dostepne).forEach(function(p){if(wybrane.length<4&&wybrane.indexOf(p)<0)wybrane.push(p)});
+  document.getElementById('koszyk-cross').innerHTML=wybrane.slice(0,4).map(function(p){return '<div class="koszyk-polecany"><p class="koszyk-polecany__powod">'+(kat.indexOf(p.kat)>-1?'Uzupełnij swoje zakupy':'Przydatne na co dzień')+'</p>'+karta(p)+'</div>'}).join('');
+  var upsell=ids.filter(function(id){return dozwolony(PRid[id])&&nastepnyProg(PRid[id],o[id])}).slice(0,2);
+  var ups=document.getElementById('koszyk-upsell');ups.hidden=!upsell.length;
+  document.getElementById('koszyk-upsell-lista').innerHTML=upsell.map(function(id){var p=PRid[id],q=o[id],nx=nastepnyProg(p,q),nowa=cenaPoRabacie(p,nx[0])*nx[0],roznica=nowa-cenaPoRabacie(p,q)*q;
+    return '<article class="koszyk-okazja"><img src="'+p.foto+'" alt="" width="64" height="64"><div><span class="koszyk-etykieta">−'+nx[1]+'% przy '+nx[0]+' szt.</span><h3>'+esc(p.nazwa)+'</h3><p>Dobierz '+(nx[0]-q)+' szt. za <b>'+fzl(roznica)+'</b> więcej. Razem '+nx[0]+' szt. za '+fzl(nowa)+'.</p></div><button class="przycisk przycisk--jasny" type="button" data-do-koszyka="'+id+'" data-dodaj-ilosc="'+(nx[0]-q)+'" aria-label="Dobierz '+(nx[0]-q)+' szt.: '+esc(p.nazwa)+'">Dobierz '+(nx[0]-q)+' szt. '+ni('prawo')+'</button></article>';
+  }).join('');
+  var dost=document.getElementById('koszyk-domknij');dost.hidden=!brak;
+  if(brak){var p=dostepne.filter(function(p){return zl(p.cena)+0.001>=brak}).sort(function(a,b){return zl(a.cena)-zl(b.cena)})[0];
+    if(p){var doplata=zl(p.cena)-kosztDost();dost.innerHTML='<div class="koszyk-domknij__opis"><span class="koszyk-etykieta">Jedna przesyłka, więcej korzyści</span><h2>Do darmowej dostawy brakuje '+fzl(brak)+'</h2><p>Dodaj ten produkt, a dostawa będzie bezpłatna.'+(doplata>0?' Całe zamówienie wzrośnie tylko o <b>'+fzl(doplata)+'</b>.':' Całe zamówienie będzie tańsze o <b>'+fzl(-doplata)+'</b>.')+'</p></div><article class="koszyk-domknij__produkt"><a href="produkt.html?id='+p.id+'"><img src="'+p.foto+'" alt="" width="72" height="72"><span>'+esc(p.nazwa)+'<b>'+p.cena+'</b></span></a><button type="button" class="przycisk" data-do-koszyka="'+p.id+'" data-dodaj-ilosc="1">'+ik('koszyk')+'<span>Dodaj i zyskaj dostawę</span></button></article>';
+    }else dost.hidden=true;
+  }
+}
 function sumuj(){var s=sumaProd(),r=sumaRabatu(),po=s-r,d=kosztDost();document.querySelectorAll('.suma-produkty').forEach(function(x){x.textContent=fzl(s)});
   document.querySelectorAll('.rabat-il-suma').forEach(function(x){x.textContent='−'+fzl(r);x.closest('.wiersz').hidden=!r});
   document.querySelectorAll('.koszt-dostawy').forEach(function(x){x.textContent=po>=PROG?'Darmowa':fzl(d);x.classList.toggle('koszt-dostawy--darmowa',po>=PROG)});
@@ -410,11 +476,10 @@ function sumuj(){var s=sumaProd(),r=sumaRabatu(),po=s-r,d=kosztDost();document.q
     var t=el.querySelector('.pasek-dostawy__tor');t.setAttribute('aria-valuenow',Math.min(PROG,Math.round(po)));t.firstChild.style.width=Math.min(100,po/PROG*100)+'%'});
   document.querySelectorAll('.pozycja[data-id]').forEach(function(el){var p=PRid[el.dataset.id],q=poz()[el.dataset.id]||1,r2=rabatIl(p,q),nx=nastepnyProg(p,q),info=el.querySelector('.pozycja__rabat');if(!info)return;
     info.className='pozycja__rabat t-nasz'+(r2?' pozycja__rabat--jest':'');info.hidden=!r2&&!nx;
-    info.innerHTML=r2?'Rabat ilościowy −'+r2+'%: '+fzl(cenaPoRabacie(p,q))+' za sztukę':nx?'Dodaj '+(nx[0]-q)+' szt., a zapłacisz '+nx[1]+'% mniej za każdą':''})}
+    info.innerHTML=r2?'Rabat ilościowy −'+r2+'%: '+fzl(cenaPoRabacie(p,q))+' za sztukę':nx?'Dodaj '+(nx[0]-q)+' szt., a zapłacisz '+nx[1]+'% mniej za każdą':''});rysujPropozycje()}
 document.querySelectorAll('input[name=dostawa],input[name=platnosc]').forEach(function(i){var k=i.name==='dostawa'?wybDost():wybPlat();i.checked=i.value===k;
   i.addEventListener('change',function(){if(i.checked){sessionStorage.setItem('fiu-'+i.name,i.value);sumuj()}})});
 var kl=document.getElementById('koszyk-lista');
-if((kl||strona==='zamowienie')&&!sessionStorage.getItem('fiu-poz-start')){sessionStorage.setItem('fiu-poz-start','1');var o0=poz();if(!Object.keys(o0).length&&PR.length){o0={};o0[PR[0].id]=1;o0[PR[PR.length-1].id]=2;zapiszPoz(o0)}}
 function ilePoz(){var o=poz(),c=0;Object.keys(o).forEach(function(id){if(PRid[id])c+=o[id]});return c}
 function stanPusty(){var pusty=!ilePoz();document.querySelectorAll('.podsumowanie .przycisk').forEach(function(b){if(pusty){b.setAttribute('aria-disabled','true');b.setAttribute('tabindex','-1')}else{b.removeAttribute('aria-disabled');b.removeAttribute('tabindex')}});
   var lz=document.getElementById('licznik');if(lz)lz.textContent=ilePoz()}
@@ -429,14 +494,14 @@ rysujKoszyk();sumuj();
   d.innerHTML='<summary class="t-nasz">Twoje produkty ('+szt+' szt.)</summary><ul>'+ids.map(function(id){var p=PRid[id];return '<li><span class="pozycje-zam__nazwa t-klient">'+esc(p.nazwa)+'</span><span class="pozycje-zam__ile t-nasz">'+o[id]+' × <span class="t-klient">'+p.cena+'</span></span></li>'}).join('')+'</ul><a class="pozycje-zam__zmien t-nasz" href="koszyk.html">Zmień w koszyku</a>';
   var w=cel.closest('.wiersz');w.parentNode.insertBefore(d,w)})();
 // ilość wpisana z klawiatury: zapis, suma i licznik
-document.addEventListener('change',function(e){var i=e.target.closest('.pozycja .ilosc input');if(!i)return;var r=i.closest('.pozycja'),o=poz(),q=Math.max(1,Math.floor(+i.value)||1);i.value=q;o[r.dataset.id]=q;zapiszPoz(o);sumuj();stanPusty()});
+document.addEventListener('change',function(e){var i=e.target.closest('.pozycja .ilosc input');if(!i)return;var r=i.closest('.pozycja'),o=poz(),q=iloscPoprawna(i.value);i.value=q;o[r.dataset.id]=q;zapiszPoz(o);sumuj();stanPusty()});
 // newsletter (prototyp): potwierdzenie po zapisie
 var nl=document.getElementById('newsletter');if(nl)nl.addEventListener('submit',function(e){e.preventDefault();var ok=document.getElementById('newsletter-ok');if(ok){ok.hidden=false}nl.reset()});
 document.addEventListener('click',function(e){var u=e.target.closest('[data-usun]');if(u){var o=poz();delete o[u.dataset.usun];zapiszPoz(o);rysujKoszyk()}
-  var b=e.target.closest('.pozycja [data-ilosc]');if(b){setTimeout(function(){var r=b.closest('.pozycja'),o=poz();o[r.dataset.id]=Math.max(1,+r.querySelector('input').value||1);zapiszPoz(o);sumuj();stanPusty()},0)}});
+  var b=e.target.closest('.pozycja [data-ilosc]');if(b){setTimeout(function(){var r=b.closest('.pozycja'),o=poz();o[r.dataset.id]=iloscPoprawna(r.querySelector('input').value);zapiszPoz(o);sumuj();stanPusty()},0)}});
 
 // koszyk: licznik i potwierdzenie
-var licz=document.getElementById('licznik'),n=ilePoz();licz.textContent=n;
+var licz=document.getElementById('licznik');licz.textContent=ilePoz();
 function zeroLicz(){document.querySelectorAll('.akcja .licznik').forEach(function(x){x.toggleAttribute('data-zero',x.textContent==='0')})}
 zeroLicz();new MutationObserver(zeroLicz).observe(nag,{subtree:true,childList:true,characterData:true});
 // ulubione: serce na karcie, licznik w nagłówku, lista na ulubione.html
@@ -449,11 +514,46 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-ulub
 var toast=document.createElement('div');toast.className='toast';toast.setAttribute('role','status');
 toast.innerHTML='<span class="t-nasz">Dodano do koszyka</span><a class="przycisk t-nasz" href="koszyk.html">Przejdź do koszyka</a>';
 document.body.appendChild(toast);
-document.addEventListener('click',function(e){var b=e.target.closest('[data-do-koszyka]');if(!b)return;e.preventDefault();
-  var il=b.parentNode.querySelector('.ilosc input')||document.querySelector('.kup .ilosc input'),q=il?Math.max(1,+il.value||1):1;n+=q;if(b.dataset.doKoszyka){var o=poz();o[b.dataset.doKoszyka]=(o[b.dataset.doKoszyka]||0)+q;zapiszPoz(o)}sessionStorage.setItem('fiu-koszyk',n);licz.textContent=n;toast.classList.add('widoczny');pasekProduktu();clearTimeout(window._t);window._t=setTimeout(function(){toast.classList.remove('widoczny')},3500)});
+// Jedna transakcja i blokada wszystkich wejść do koszyka na czas potwierdzenia.
+var koszykZajety=false;
+var stanKoszyka=document.createElement('div');stanKoszyka.className='koszyk-status';stanKoszyka.hidden=true;
+stanKoszyka.setAttribute('role','status');stanKoszyka.innerHTML='<span class="spinner" aria-hidden="true"></span> Aktualizujemy koszyk…';document.body.appendChild(stanKoszyka);
+function kontrolkiKoszyka(){return document.querySelectorAll('[data-do-koszyka],.pozycja button,.pozycja input,a[href="koszyk.html"],a[href="zamowienie.html"]')}
+document.addEventListener('click',function(e){
+  if(koszykZajety&&e.target.closest('[data-do-koszyka],[data-usun],.pozycja [data-ilosc],a[href="koszyk.html"],a[href="zamowienie.html"]')){e.preventDefault();e.stopImmediatePropagation()}
+  else if(e.target.closest('.podsumowanie a[aria-disabled="true"]')){e.preventDefault();e.stopImmediatePropagation()}
+},true);
+document.addEventListener('click',function(e){var b=e.target.closest('[data-do-koszyka]');if(!b||koszykZajety)return;e.preventDefault();
+  var id=b.dataset.doKoszyka;if(!PRid[id])return;
+  var il=b.parentNode.querySelector('.ilosc input')||(b.closest('.przypiety')?document.querySelector('.kup .ilosc input'):null);
+  var q=b.dataset.dodajIlosc?iloscPoprawna(b.dataset.dodajIlosc):iloscPoprawna(il&&il.value);if(il)il.value=q;
+  var o=poz(),html=b.innerHTML,stany=[],zKlawiatury=e.detail===0;koszykZajety=true;
+  kontrolkiKoszyka().forEach(function(x){stany.push([x,x.disabled,x.getAttribute('aria-disabled')]);if('disabled' in x)x.disabled=true;else x.setAttribute('aria-disabled','true')});
+  b.classList.add('dodawanie');b.setAttribute('aria-busy','true');b.innerHTML='<span class="spinner" aria-hidden="true"></span><span>Dodaję…</span>';
+  document.body.classList.add('koszyk-zajety');nag.querySelector('a[href="koszyk.html"]').setAttribute('aria-busy','true');stanKoszyka.lastChild.textContent=' Aktualizujemy koszyk…';stanKoszyka.hidden=false;
+  var obszar=document.querySelector('.koszyk-zawartosc');if(obszar){obszar.setAttribute('aria-busy','true');obszar.inert=true}
+  function odblokuj(){koszykZajety=false;document.body.classList.remove('koszyk-zajety');stanKoszyka.hidden=true;
+    stany.forEach(function(x){if('disabled' in x[0])x[0].disabled=x[1];if(x[2]===null)x[0].removeAttribute('aria-disabled');else x[0].setAttribute('aria-disabled',x[2])});
+    b.innerHTML=html;b.classList.remove('dodawanie','dodano');b.removeAttribute('aria-busy');nag.querySelector('a[href="koszyk.html"]').removeAttribute('aria-busy');
+    if(obszar){obszar.removeAttribute('aria-busy');obszar.inert=false}
+  }
+  try{o[id]=iloscPoprawna((o[id]||0)+q);zapiszPoz(o)}catch(err){odblokuj();toast.querySelector('span').textContent='Nie udało się zapisać koszyka. Spróbuj ponownie.';toast.classList.add('widoczny');return}
+  setTimeout(function(){
+    b.classList.remove('dodawanie');b.classList.add('dodano');b.innerHTML=ik('ok')+'<span>Dodano!</span>';licz.textContent=ilePoz();
+    stanKoszyka.lastChild.textContent=' Produkt dodany do koszyka';
+  },350);
+  setTimeout(function(){
+    var fokus=document.activeElement===b||!!(obszar&&obszar.contains(b));
+    odblokuj();if(kl)rysujKoszyk();else{sumuj();stanPusty()}pasekProduktu();
+    if(zKlawiatury&&!kl&&b.isConnected)b.focus({preventScroll:true});
+    if(fokus&&kl){var w=kl.querySelector('[data-id="'+id+'"] .pozycja__nazwa');if(w)w.focus({preventScroll:true})}
+    toast.querySelector('span').textContent='Dodano '+q+' szt. do koszyka';toast.classList.add('widoczny');clearTimeout(window._t);window._t=setTimeout(function(){toast.classList.remove('widoczny')},3500);
+  },850);
+});
+function iloscPoprawna(v){var q=Number(v);return Number.isFinite(q)?Math.max(1,Math.floor(q)||1):1}
 
 // ilość
-document.addEventListener('click',function(e){var b=e.target.closest('[data-ilosc]');if(!b)return;var i=b.parentNode.querySelector('input');i.value=Math.max(1,(+i.value||1)+(+b.dataset.ilosc));setTimeout(pasekProduktu,0)});
+document.addEventListener('click',function(e){var b=e.target.closest('[data-ilosc]');if(!b)return;var i=b.parentNode.querySelector('input');i.value=iloscPoprawna((+i.value||1)+(+b.dataset.ilosc));setTimeout(pasekProduktu,0)});
 
 // Runda 01 (8.12.2026, Grzegorz): na karcie produktu pasek darmowej dostawy jak w koszyku, podpowiedź liczby sztuk
 // z rabatem ilościowym, która domyka próg (upselling), i punkty programu lojalnościowego. Liczby to przykłady (brak-tresci).
@@ -540,7 +640,7 @@ if(strona==='kategoria'){(function(){
   var el=document.querySelector('[data-produkty="kategoria"]'),ft=document.getElementById('filtry-tresc');if(!el||!ft)return;
   var q=(par.get('q')||'').trim();if(q.length===1){document.querySelector('.kat-uklad').classList.add('kat-uklad--bez-filtrow');return}
   var kz=KAT.some(function(x){return x[0]===biez}),baza;
-  if(q)baza=PR.filter(function(o){return o.nazwa.toLowerCase().indexOf(q.toLowerCase())>-1});
+  if(q)baza=PR.filter(function(o){return pasujeSzukane(o,q)});
   else if(par.get('krotkie'))baza=PR.filter(function(o){return KROTKIE[o.id]});
   else if(par.get('promo'))baza=PR.filter(function(o){return o.rabat});
   else if(kz)baza=PR.filter(function(o){return o.kat===biez});
