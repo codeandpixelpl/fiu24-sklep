@@ -1350,8 +1350,8 @@ main:has(>.newsletter-pas:last-child)~.stopka{margin-top:0}
 .kup__korzysci{list-style:none;margin:var(--o-4) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--o-2)}
 .kup__korzysci li{display:flex;gap:var(--o-2);align-items:flex-start;padding:var(--o-3);border-radius:var(--r-m);background:var(--kolor-blekit-jasny)}
 .kup__korzysci .ik-kafel{width:36px;height:36px;border-radius:var(--r-s)}
-.kup__korzysci li>span{display:grid;gap:2px;font-size:12px;line-height:1.35;color:var(--kolor-tekst-2)}
-.kup__korzysci li>span>b{font-size:13px;color:var(--kolor-granat)}
+.kup__korzysci li>span:not(.ik-kafel){display:grid;gap:2px;font-size:12px;line-height:1.35;color:var(--kolor-tekst-2)}
+.kup__korzysci li>span:not(.ik-kafel)>b{font-size:13px;color:var(--kolor-granat)}
 .kup__korzysci a{color:var(--kolor-niebieski)}
 .kup__korzysci .kup__darmowa{color:var(--kolor-sukces);white-space:nowrap}
 .produkt--v2 .akordeon{margin-top:var(--o-5)}
