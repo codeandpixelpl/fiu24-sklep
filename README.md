@@ -39,6 +39,8 @@ Potem w przeglądarce `http://localhost:8000/`.
 
 ## Do wdrożenia
 
+Przykładową kartę z opisem można obejrzeć pod `produkt.html?id=18740685206` (Tisane Classic, pomadka 4,3 g). Opis i parametry znajdują się w osobnej sekcji na pełną szerokość pod galerią i panelem zakupowym. Opis jest domyślnie rozwinięty i zawiera wprowadzenie, korzyści, wybrane składniki oraz sposób użycia. Własne opracowanie na podstawie [informacji producenta Farmapol](https://farmapol.pl/produkt/tisane-classic-pomadka-blister/), sprawdzonych 11.12.2026. Treść do akceptacji klienta; nie zastępuje pełnego składu INCI z opakowania. Dane znajdują się w polu `opis` wybranego produktu w `js/produkty.js`.
+
 Teksty oznaczone na stronie jako brak treści czekają na klienta. Przede wszystkim:
 
 - opisy ofert i stany magazynu (eksport od klienta),

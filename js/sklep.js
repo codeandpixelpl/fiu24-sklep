@@ -406,6 +406,18 @@ if(strona==='produkt'){
     if(p.rabat){var om=document.getElementById('p-omnibus');om.hidden=false;om.innerHTML='<span class="t-nasz">Najniższa cena z 30 dni przed obniżką:</span> <span class="t-klient">'+p.cena30+'</span>'}
     var pa=Object.keys(p.parametry||{});
     document.getElementById('p-parametry').innerHTML=pa.length?pa.map(function(k){return '<dt class="t-klient">'+esc(k)+'</dt><dd class="t-klient">'+esc(p.parametry[k])+'</dd>'}).join(''):'<dt class="t-nasz">Parametry dojdą z eksportem ofert</dt>';
+    // Opis jest przypisany do konkretnego produktu; pozostałe karty zachowują placeholder.
+    if(p.opis){var op=p.opis,ow=document.getElementById('p-wstep'),ot=document.getElementById('p-opis-tresc');
+      ow.textContent=op.krotki;ow.hidden=false;
+      document.querySelector('meta[name="description"]').setAttribute('content',op.krotki);
+      ot.className='opis-produktu t-nasz';ot.removeAttribute('data-brak');
+      ot.innerHTML='<div class="opis-produktu__wprowadzenie"><span class="opis-produktu__etykieta">O produkcie</span><h2>'+esc(op.tytul)+'</h2><p>'+esc(op.wstep)+'</p></div>'+
+        '<section><h3>Co daje Twoim ustom?</h3><ul class="opis-produktu__korzysci">'+op.korzysci.map(function(k){return '<li>'+ik('ok')+'<span>'+esc(k)+'</span></li>'}).join('')+'</ul></section>'+
+        '<section><h3>Wybrane składniki</h3><p>'+esc(op.skladniki)+'</p></section>'+
+        '<section class="opis-produktu__stosowanie"><h3>Jak stosować?</h3><p>'+esc(op.stosowanie)+'</p></section>'+
+        '<p class="opis-produktu__uwaga"><strong>Warto wiedzieć.</strong> '+esc(op.uwaga)+'</p>';
+      document.getElementById('p-opis').open=true;
+    }
     document.querySelectorAll('.kup [data-do-koszyka], .przypiety [data-do-koszyka]').forEach(function(b){b.setAttribute('data-do-koszyka',p.id)});
     var pd=document.getElementById('p-dostawa');if(pd)pd.dataset.id=p.id;
     if(KROTKIE[p.id]){var kd=document.getElementById('p-krotka');if(kd){kd.hidden=false;kd.innerHTML='<svg class="ikona" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="t-nasz">Krótka data: ważny do <b>'+KROTKIE[p.id]+'</b></span>'}}
